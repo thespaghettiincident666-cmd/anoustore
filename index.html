@@ -689,9 +689,40 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:42px 5vw calc
       <div class="admin-stat"><span>Chiffre d'affaires encaissé</span><b id="statRevenue">—</b></div>
     </div>
     <div class="admin-nav">
+      <button type="button" data-admin-tab="catalog">Catalogue</button>
       <button type="button" class="active" data-admin-tab="orders">Commandes</button>
       <button type="button" data-admin-tab="customers">Clients</button>
       <button type="button" data-admin-tab="rewards">Fidélité &amp; cadeaux</button>
+    </div>
+    <div class="admin-box admin-tab-panel" id="adminTabCatalog">
+      <div class="admin-top"><div><h3>Gestion du catalogue</h3><p class="admin-muted">Ajoute, modifie ou désactive tes parfums. Les changements sont enregistrés dans Supabase.</p></div><button type="button" class="admin-action" id="refreshProducts">Actualiser</button></div>
+      <p id="productsMsg" class="admin-error" aria-live="polite"></p>
+      <form id="productForm" class="product-admin-form">
+        <input type="hidden" id="productLegacyId">
+        <div class="product-form-grid">
+          <label>Nom du parfum *<input id="productName" required maxlength="120" placeholder="Ex. MYSLF"></label>
+          <label>Marque<input id="productBrand" maxlength="100" placeholder="Ex. Yves Saint Laurent"></label>
+          <label>Catégorie<select id="productGender"><option>Homme</option><option>Femme</option><option selected>Mixte</option></select></label>
+          <label>Année<input id="productYear" maxlength="20" placeholder="Ex. 2025"></label>
+          <label>Famille olfactive<input id="productFamily" maxlength="160"></label>
+          <label>Notes de tête<input id="productTop" maxlength="250"></label>
+          <label>Notes de cœur<input id="productHeart" maxlength="250"></label>
+          <label>Notes de fond<input id="productBase" maxlength="250"></label>
+          <label>URL de l’image<input id="productImageUrl" type="url" placeholder="https://..."></label>
+          <label>Ou téléverser une photo<input id="productImageFile" type="file" accept="image/*"></label>
+          <label>Couleur du flacon<input id="productColor" type="color" value="#8a6b54"></label>
+          <label>Couleur secondaire<input id="productAccent" type="color" value="#d9b36c"></label>
+        </div>
+        <h4>Prix par format (DA)</h4>
+        <div class="product-price-grid">
+          <label>30 ml<input id="productPrice30" type="number" min="0" step="50" value="1000" required></label>
+          <label>50 ml<input id="productPrice50" type="number" min="0" step="50" value="1500" required></label>
+          <label>80 ml<input id="productPrice80" type="number" min="0" step="50" value="2000" required></label>
+          <label>100 ml<input id="productPrice100" type="number" min="0" step="50" value="2500" required></label>
+        </div>
+        <div class="product-form-actions"><button type="submit" class="admin-action" id="saveProduct">Ajouter le parfum</button><button type="button" class="admin-action" id="cancelProductEdit" style="display:none">Annuler la modification</button></div>
+      </form>
+      <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Photo</th><th>Parfum</th><th>Marque / catégorie</th><th>Prix</th><th>Visibilité</th><th>Actions</th></tr></thead><tbody id="productsRows"></tbody></table></div>
     </div>
     <div class="admin-box admin-tab-panel active" id="adminTabOrders">
       <div class="admin-top"><div><h3>Gestion des commandes</h3><p class="admin-muted">Les modifications sont enregistrées dans Supabase.</p></div><button type="button" class="admin-action" id="refreshOrders">Actualiser</button></div>
@@ -712,12 +743,12 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:42px 5vw calc
   <p class="admin-muted"><a href="#catalogue">← Retour à la boutique</a></p>
 </section>
 
-<script src="./supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-// CONFIGURATION À RENSEIGNER APRÈS CRÉATION DU PROJET SUPABASE
-var SUPABASE_URL = "COLLER_ICI_URL_PROJET_SUPABASE";
-var SUPABASE_ANON_KEY = "COLLER_ICI_CLE_ANON_SUPABASE";
-var db = (window.supabase && SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.startsWith("COLLER")) ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+// CONFIGURATION SUPABASE ANOU STORE
+var SUPABASE_URL = "https://tsipbzqgumnhtxkrrtfh.supabase.co";
+var SUPABASE_ANON_KEY = "sb_publishable_NFg8_nt9na3Nmfgov_noGw_xHM6eRPj";
+var db = (window.supabase && SUPABASE_URL.startsWith("https://") && SUPABASE_ANON_KEY.startsWith("sb_publishable_")) ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 // Modifiez ici la devise et vos produits
 var CUR = "DA";
 var P = [
@@ -876,7 +907,7 @@ function renderFilters(){
 }
 var selectedProduct = null;
 var SIZES = [{ml:30,price:1000},{ml:50,price:1500},{ml:80,price:2000},{ml:100,price:2500}];
-function priceFor(size){return SIZES.filter(function(v){return v.ml===size})[0].price}
+function priceFor(size, product){var defaults={30:1000,50:1500,80:2000,100:2500};var prices=product&&product.prices?product.prices:{};return Number(prices[String(size)]||defaults[size]||0);}
 function perfumeStageStyle(x){
   var color=/^#[0-9a-fA-F]{6}$/.test(x.col||"")?x.col:"#8a6b54";
   var accent=/^#[0-9a-fA-F]{6}$/.test(x.st||"")?x.st:color;
@@ -899,7 +930,7 @@ function updateSizeModal(){
     return '<button type="button" class="size-option'+(v.ml===selectedSize?' active':'')+'" data-size="'+v.ml+'" aria-pressed="'+(v.ml===selectedSize)+'"><b>'+v.ml+' ml</b><span>'+fmt(v.price)+'</span></button>';
   }).join("");
   $("quantityValue").textContent=selectedQty;
-  $("modalPrice").textContent=fmt(priceFor(selectedSize)*selectedQty);
+  $("modalPrice").textContent=fmt(priceFor(selectedSize,selectedProduct)*selectedQty);
 }
 function openSize(id,intent){
   selectedIntent=intent||"cart";
@@ -982,14 +1013,14 @@ function shippingCost(){
 }
 function cartSubtotal(){
   return Object.keys(cart).reduce(function(sum,key){
-    var bits=key.split("_"), size=+bits[1];
-    return sum+priceFor(size)*cart[key];
+    var bits=key.split("_"), id=+bits[0], size=+bits[1], product=P.filter(function(p){return p.id===id})[0];
+    return sum+priceFor(size,product)*cart[key];
   },0);
 }
 function renderCart(){
   var ids = Object.keys(cart), total = 0, n = 0;
   $("items").innerHTML = ids.length ? ids.map(function(key){
-    var bits=key.split("_"), id=+bits[0], size=+bits[1], x=P.filter(function(p){return p.id===id})[0], q=cart[key], unit=priceFor(size);
+    var bits=key.split("_"), id=+bits[0], size=+bits[1], x=P.filter(function(p){return p.id===id})[0], q=cart[key], unit=priceFor(size,x);
     total += unit*q; n += q;
     return '<div class="it"><div class="item-info"><b>'+x.n+'</b><br><small>'+size+' ml · '+fmt(unit)+' / unité</small></div>'+
     '<div class="qty"><button type="button" data-d="-1" data-id="'+key+'" aria-label="Diminuer la quantité de '+x.n+'">−</button><span>'+q+'</span><button type="button" data-d="1" data-id="'+key+'" aria-label="Augmenter la quantité de '+x.n+'">+</button>'+
@@ -1000,7 +1031,7 @@ function renderCart(){
   $("shipping").textContent = subtotal && ship!==null?(ship===0?"Gratuite":fmt(ship)):"À calculer";
   $("total").textContent = subtotal && ship!==null?fmt(subtotal+ship):"À calculer";
   $("count").textContent = n;$("count").style.display = n ? "grid" : "none";
-  if($("checkoutItems")) $("checkoutItems").innerHTML=ids.length?ids.map(function(key){var bits=key.split("_"),id=+bits[0],size=+bits[1],x=P.filter(function(p){return p.id===id})[0];return '<div style="display:flex;justify-content:space-between;gap:10px;padding:3px 0"><span>'+x.n+' · '+size+' ml × '+cart[key]+'</span><b>'+fmt(priceFor(size)*cart[key])+'</b></div>';}).join(""):'Votre panier est vide.';
+  if($("checkoutItems")) $("checkoutItems").innerHTML=ids.length?ids.map(function(key){var bits=key.split("_"),id=+bits[0],size=+bits[1],x=P.filter(function(p){return p.id===id})[0];return '<div style="display:flex;justify-content:space-between;gap:10px;padding:3px 0"><span>'+x.n+' · '+size+' ml × '+cart[key]+'</span><b>'+fmt(priceFor(size,x)*cart[key])+'</b></div>';}).join(""):'Votre panier est vide.';
 }
 var cartToastTimer;
 function showCartToast(message){
@@ -1076,7 +1107,7 @@ $("send").onclick = async function(){
   if(!/^[-+0-9 ()]{8,20}$/.test(phone)){$("msg").textContent="Vérifiez le numéro de téléphone saisi.";return;}
   if(!db){$("msg").textContent="La réception des commandes n’est pas encore configurée. L’administrateur doit connecter la base de données Supabase au site.";return;}
   var subtotal=cartSubtotal(), ship=shippingCost(), total=subtotal+ship;
-  var orderItems=ids.map(function(key){var bits=key.split("_"),id=+bits[0],size=+bits[1],x=P.filter(function(p){return p.id===id})[0];return {product_id:id,name:x.n,size_ml:size,quantity:cart[key],unit_price:priceFor(size),line_total:priceFor(size)*cart[key]};});
+  var orderItems=ids.map(function(key){var bits=key.split("_"),id=+bits[0],size=+bits[1],x=P.filter(function(p){return p.id===id})[0];return {product_id:id,name:x.n,size_ml:size,quantity:cart[key],unit_price:priceFor(size,x),line_total:priceFor(size,x)*cart[key]};});
   var currentAuth=await db.auth.getUser();var order={user_id:(currentAuth.data&&currentAuth.data.user)?currentAuth.data.user.id:null,customer_name:name,phone:phone,delivery_method:method,payment_method:"Paiement à la livraison",payment_status:"À encaisser",wilaya:wilaya,daira:daira,commune:commune,address:addr,items:orderItems,subtotal:subtotal,shipping:ship,total:total,status:"Nouvelle"};
   var btn=$("send");btn.disabled=true;btn.textContent="Enregistrement…";$("msg").textContent="";
   try{
@@ -1169,7 +1200,7 @@ async function loadAdminSession(){
   $("adminOrdersBox").style.display=isAdmin?"block":"none";
   $("adminLogout").style.display=user?"inline-block":"none";
   if(user&&!isAdmin){$("adminLoginMsg").textContent="Ce compte est connecté, mais n’a pas le rôle administrateur. Attribue le rôle dans Supabase avec le script SQL.";return;}
-  if(isAdmin){$("adminLoginMsg").textContent="";await Promise.all([loadOrders(),loadCustomers(),loadRewards()]);}
+  if(isAdmin){$("adminLoginMsg").textContent="";await Promise.all([loadOrders(),loadCustomers(),loadRewards(),loadAdminProducts()]);}
 }
 $("adminLogin").onclick=async function(){
   if(!db)return loadAdminSession();
@@ -1179,7 +1210,7 @@ $("adminLogin").onclick=async function(){
   await loadAdminSession();
 };
 $("adminLogout").onclick=async function(){if(db)await db.auth.signOut();loadAdminSession();};
-$("refreshOrders").onclick=loadOrders;$("refreshCustomers").onclick=loadCustomers;$("refreshRewards").onclick=loadRewards;
+$("refreshOrders").onclick=loadOrders;$("refreshCustomers").onclick=loadCustomers;$("refreshRewards").onclick=loadRewards;$("refreshProducts").onclick=loadAdminProducts;
 async function loadOrders(){
   if(!db)return;
   $("adminMsg").textContent="Chargement…";
@@ -1220,6 +1251,81 @@ async function loadRewards(){
     return '<tr><td>'+adminSafe(users[x.user_id]||x.user_id)+'</td><td>'+adminSafe(x.earned_order_id||"—")+'</td><td>'+adminSafe(x.selected_product_name||"Non choisi")+'</td><td><span class="admin-pill">'+adminSafe(x.status)+'</span></td><td>'+adminSafe(x.created_at?new Date(x.created_at).toLocaleDateString("fr-FR"):"")+'</td></tr>';
   }).join("")||'<tr><td colspan="5">Aucun cadeau pour le moment.</td></tr>';
 }
+// =============================================
+// CATALOGUE DYNAMIQUE SUPABASE + ADMINISTRATION
+// =============================================
+function mapProductRow(row){
+  return {id:Number(row.legacy_id),dbId:row.id,n:row.name||"",g:row.gender||"Mixte",maison:row.brand||"",y:row.year||"",f:row.fragrance_family||"",t:row.top_notes||"",h:row.heart_notes||"",b:row.base_notes||"",img:row.image_url||"",col:row.color||"#8a6b54",st:row.accent_color||"#d9b36c",prices:row.prices||{"30":1000,"50":1500,"80":2000,"100":2500},is_active:row.is_active!==false};
+}
+async function loadPublicProducts(){
+  if(!db)return;
+  var r=await db.from("products").select("*").eq("is_active",true).order("sort_order",{ascending:true});
+  if(r.error){console.warn("Catalogue Supabase indisponible, catalogue local conservé :",r.error.message);return;}
+  var rows=(r.data||[]).filter(function(row){return Number.isFinite(Number(row.legacy_id));});
+  if(rows.length){P=rows.map(mapProductRow);P.sort(function(a,b){return a.id-b.id;});renderFilters();renderGrid();renderCart();}
+}
+function resetProductForm(){
+  $("productForm").reset();$("productLegacyId").value="";
+  $("productColor").value="#8a6b54";$("productAccent").value="#d9b36c";
+  $("productPrice30").value=1000;$("productPrice50").value=1500;$("productPrice80").value=2000;$("productPrice100").value=2500;
+  $("saveProduct").textContent="Ajouter le parfum";$("cancelProductEdit").style.display="none";$("productImageFile").value="";
+}
+function editProductForm(id){
+  var p=P.filter(function(x){return x.id===Number(id)})[0];if(!p)return;
+  $("productLegacyId").value=p.id;$("productName").value=p.n;$("productBrand").value=p.maison;$("productGender").value=p.g;$("productYear").value=p.y;
+  $("productFamily").value=p.f;$("productTop").value=p.t;$("productHeart").value=p.h;$("productBase").value=p.b;$("productImageUrl").value=p.img;
+  $("productColor").value=p.col||"#8a6b54";$("productAccent").value=p.st||"#d9b36c";
+  $("productPrice30").value=p.prices["30"]||1000;$("productPrice50").value=p.prices["50"]||1500;$("productPrice80").value=p.prices["80"]||2000;$("productPrice100").value=p.prices["100"]||2500;
+  $("saveProduct").textContent="Enregistrer les modifications";$("cancelProductEdit").style.display="inline-block";
+  $("productForm").scrollIntoView({behavior:"smooth",block:"start"});
+}
+async function loadAdminProducts(){
+  if(!db)return;$("productsMsg").textContent="Chargement du catalogue…";
+  var r=await db.from("products").select("*").order("sort_order",{ascending:true});
+  if(r.error){$("productsMsg").textContent="Catalogue indisponible : "+r.error.message;return;}
+  var rows=r.data||[];
+  $("productsMsg").textContent=rows.length+" parfum(s) dans la base de données.";
+  $("productsRows").innerHTML=rows.map(function(row){
+    var p=mapProductRow(row),pr=p.prices||{};
+    return '<tr><td><img src="'+adminSafe(p.img)+'" alt="" style="width:48px;height:58px;object-fit:contain;border-radius:8px" onerror="this.style.opacity=.2"></td><td><b>'+adminSafe(p.n)+'</b><br><small>#'+p.id+'</small></td><td>'+adminSafe(p.maison)+'<br>'+adminSafe(p.g)+'</td><td>30 ml : '+adminMoney(pr["30"])+'<br>50 ml : '+adminMoney(pr["50"])+'<br>80 ml : '+adminMoney(pr["80"])+'<br>100 ml : '+adminMoney(pr["100"])+'</td><td><span class="admin-pill">'+(p.is_active?'Actif':'Désactivé')+'</span></td><td><button type="button" class="admin-action" data-edit-product="'+p.id+'">Modifier</button> <button type="button" class="admin-action" data-toggle-product="'+p.id+'" data-active="'+p.is_active+'">'+(p.is_active?'Désactiver':'Réactiver')+'</button></td></tr>';
+  }).join("")||'<tr><td colspan="6">Aucun parfum dans le catalogue.</td></tr>';
+  $("productsRows").querySelectorAll("[data-edit-product]").forEach(function(btn){btn.onclick=function(){editProductForm(btn.dataset.editProduct);};});
+  $("productsRows").querySelectorAll("[data-toggle-product]").forEach(function(btn){btn.onclick=async function(){
+    btn.disabled=true;var active=btn.dataset.active==="true";
+    var u=await db.from("products").update({is_active:!active,updated_at:new Date().toISOString()}).eq("legacy_id",Number(btn.dataset.toggleProduct));
+    btn.disabled=false;if(u.error){$("productsMsg").textContent="Modification impossible : "+u.error.message;return;}
+    $("productsMsg").textContent=active?"Parfum désactivé.":"Parfum réactivé.";await loadAdminProducts();await loadPublicProducts();
+  };});
+}
+$("cancelProductEdit").onclick=resetProductForm;
+$("productForm").addEventListener("submit",async function(e){
+  e.preventDefault();if(!db){$("productsMsg").textContent="Connexion Supabase indisponible.";return;}
+  var name=$("productName").value.trim();if(!name){$("productsMsg").textContent="Le nom du parfum est obligatoire.";return;}
+  var imageUrl=$("productImageUrl").value.trim();var file=$("productImageFile").files[0];var legacyId=$("productLegacyId").value?Number($("productLegacyId").value):null;
+  var save=$("saveProduct");save.disabled=true;save.textContent="Enregistrement…";$("productsMsg").textContent="";
+  try{
+    if(file){
+      var ext=(file.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";
+      var path="perfums/"+(legacyId||("nouveau-"+Date.now()))+"-"+Date.now()+"."+ext;
+      var up=await db.storage.from("product-images").upload(path,file,{upsert:true,contentType:file.type||"image/jpeg"});
+      if(up.error)throw up.error;
+      imageUrl=db.storage.from("product-images").getPublicUrl(path).data.publicUrl;
+    }
+    var prices={"30":Number($("productPrice30").value),"50":Number($("productPrice50").value),"80":Number($("productPrice80").value),"100":Number($("productPrice100").value)};
+    var payload={name:name,brand:$("productBrand").value.trim(),gender:$("productGender").value,year:$("productYear").value.trim(),fragrance_family:$("productFamily").value.trim(),top_notes:$("productTop").value.trim(),heart_notes:$("productHeart").value.trim(),base_notes:$("productBase").value.trim(),image_url:imageUrl,color:$("productColor").value,accent_color:$("productAccent").value,prices:prices,updated_at:new Date().toISOString()};
+    if(legacyId){var upd=await db.from("products").update(payload).eq("legacy_id",legacyId);if(upd.error)throw upd.error;}
+    else{
+      var last=await db.from("products").select("legacy_id").order("legacy_id",{ascending:false}).limit(1);
+      if(last.error)throw last.error;
+      payload.legacy_id=(last.data&&last.data.length?Number(last.data[0].legacy_id)||0:0)+1;payload.is_active=true;payload.sort_order=payload.legacy_id;
+      var ins=await db.from("products").insert(payload);if(ins.error)throw ins.error;
+    }
+    $("productsMsg").textContent=legacyId?"Parfum modifié avec succès.":"Nouveau parfum ajouté avec succès.";
+    resetProductForm();await loadAdminProducts();await loadPublicProducts();
+  }catch(err){$("productsMsg").textContent="Enregistrement impossible : "+(err.message||String(err));}
+  finally{save.disabled=false;if(!$("productLegacyId").value)save.textContent="Ajouter le parfum";else save.textContent="Enregistrer les modifications";}
+});
+
 // Pop-up de bienvenue fidélité : affiché une fois par session, avec fermeture manuelle.
 (function(){
   var promo=$("loyaltyPromo"); if(!promo) return;
@@ -1235,6 +1341,7 @@ async function loadRewards(){
 
 $("yr").textContent = new Date().getFullYear();
 renderFilters();renderGrid();renderCart();
+loadPublicProducts();
 </script>
 
 
@@ -1286,5 +1393,14 @@ renderFilters();renderGrid();renderCart();
 .admin-table select{max-width:150px}
 .admin-pill{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:4px 8px;font-size:11px}
 @media(max-width:760px){.admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))}#adminPanel{padding:24px 12px}.admin-box{padding:12px}}
+
+.product-admin-form{border:1px solid var(--line);border-radius:14px;padding:16px;margin:16px 0 22px;background:var(--surface)}
+.product-form-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.product-form-grid label,.product-price-grid label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted)}
+.product-form-grid input,.product-form-grid select,.product-price-grid input{width:100%;min-width:0;border:1px solid var(--line);border-radius:9px;padding:10px;background:var(--bg);color:var(--text);font:inherit}
+.product-price-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:12px 0}
+.product-form-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+@media(max-width:760px){.product-form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.product-price-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.product-form-grid{grid-template-columns:1fr}}
 </style>
 </body></html>
