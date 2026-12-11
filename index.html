@@ -728,7 +728,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:42px 5vw calc
     <div class="admin-box admin-tab-panel active" id="adminTabOrders">
       <div class="admin-top"><div><h3>Gestion des commandes</h3><p class="admin-muted">Les modifications sont enregistrées dans Supabase.</p></div><button type="button" class="admin-action" id="refreshOrders">Actualiser</button></div>
       <p id="adminMsg" class="admin-error" aria-live="polite"></p>
-      <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Commande / date</th><th>Client &amp; adresse</th><th>Articles</th><th>Total</th><th>Livraison</th><th>Paiement</th><th>État</th></tr></thead><tbody id="ordersRows"></tbody></table></div>
+      <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Commande / date</th><th>Client &amp; adresse</th><th>Articles</th><th>Total</th><th>Livraison</th><th>Paiement</th><th>État</th><th>Actions</th></tr></thead><tbody id="ordersRows"></tbody></table></div>
     </div>
     <div class="admin-box admin-tab-panel" id="adminTabCustomers">
       <div class="admin-top"><div><h3>Clients</h3><p class="admin-muted">Coordonnées et progression de fidélité.</p></div><button type="button" class="admin-action" id="refreshCustomers">Actualiser</button></div>
@@ -1292,10 +1292,11 @@ async function loadOrders(){
     var items=(o.items||[]).map(function(i){return adminSafe(i.name)+" · "+adminSafe(i.size_ml)+" ml × "+adminSafe(i.quantity);}).join("<br>");
     var date=o.created_at?new Date(o.created_at).toLocaleString("fr-FR"):"";
     var payment=o.payment_status||"À encaisser",status=o.status||"Nouvelle";
-    return '<tr><td><b>AS-'+adminSafe(String(o.id).padStart(5,"0"))+'</b><br><small>'+adminSafe(date)+'</small></td><td><b>'+adminSafe(o.customer_name)+'</b><br>'+adminSafe(o.phone)+'<br>'+adminSafe(o.wilaya)+' · '+adminSafe(o.daira)+' · '+adminSafe(o.commune)+'<br>'+adminSafe(o.address)+'</td><td>'+items+'</td><td><b>'+adminMoney(o.total)+'</b><br><small>Produits '+adminMoney(o.subtotal)+' · Livraison '+adminMoney(o.shipping)+'</small></td><td>'+adminSafe(o.delivery_method)+'</td><td><select data-payment-order="'+adminSafe(o.id)+'" class="order-payment"><option '+(payment==="À encaisser"?"selected":"")+'>À encaisser</option><option '+(payment==="Payé"?"selected":"")+'>Payé</option><option '+(payment==="Non payé"?"selected":"")+'>Non payé</option></select></td><td><select data-order="'+adminSafe(o.id)+'" class="order-status">'+["Nouvelle","À confirmer","Confirmée","Expédiée","Livrée","Annulée"].map(function(x){return '<option '+(status===x?"selected":"")+'>'+x+'</option>';}).join("")+'</select></td></tr>';
-  }).join("")||'<tr><td colspan="7">Aucune commande pour le moment.</td></tr>';
+    return '<tr><td><b>AS-'+adminSafe(String(o.id).padStart(5,"0"))+'</b><br><small>'+adminSafe(date)+'</small></td><td><b>'+adminSafe(o.customer_name)+'</b><br>'+adminSafe(o.phone)+'<br>'+adminSafe(o.wilaya)+' · '+adminSafe(o.daira)+' · '+adminSafe(o.commune)+'<br>'+adminSafe(o.address)+'</td><td>'+items+'</td><td><b>'+adminMoney(o.total)+'</b><br><small>Produits '+adminMoney(o.subtotal)+' · Livraison '+adminMoney(o.shipping)+'</small></td><td>'+adminSafe(o.delivery_method)+'</td><td><select data-payment-order="'+adminSafe(o.id)+'" class="order-payment"><option '+(payment==="À encaisser"?"selected":"")+'>À encaisser</option><option '+(payment==="Payé"?"selected":"")+'>Payé</option><option '+(payment==="Non payé"?"selected":"")+'>Non payé</option></select></td><td><select data-order="'+adminSafe(o.id)+'" class="order-status">'+["Nouvelle","À confirmer","Confirmée","Expédiée","Livrée","Annulée"].map(function(x){return '<option '+(status===x?"selected":"")+'>'+x+'</option>';}).join("")+'</select></td><td><button type="button" class="admin-action order-delete" data-delete-order="'+adminSafe(o.id)+'" style="background:#8b343b;color:#fff;border-color:#8b343b;padding:7px 10px">Supprimer</button></td></tr>';
+  }).join("")||'<tr><td colspan="8">Aucune commande pour le moment.</td></tr>';
   $("ordersRows").querySelectorAll(".order-status").forEach(function(sel){sel.onchange=async function(){sel.disabled=true;var u=await db.from("orders").update({status:sel.value}).eq("id",sel.dataset.order);sel.disabled=false;if(u.error){$("adminMsg").textContent="Statut non modifié : "+u.error.message;}else{$("adminMsg").textContent="Statut mis à jour.";await loadOrders();await loadCustomers();await loadRewards();}};});
   $("ordersRows").querySelectorAll(".order-payment").forEach(function(sel){sel.onchange=async function(){sel.disabled=true;var u=await db.from("orders").update({payment_status:sel.value}).eq("id",sel.dataset.paymentOrder);sel.disabled=false;if(u.error){$("adminMsg").textContent="Paiement non modifié : "+u.error.message;}else{$("adminMsg").textContent="Paiement mis à jour.";await loadOrders();await loadCustomers();await loadRewards();}};});
+  $("ordersRows").querySelectorAll(".order-delete").forEach(function(btn){btn.onclick=async function(){var orderId=btn.dataset.deleteOrder;var label="AS-"+String(orderId).padStart(5,"0");if(!confirm("Supprimer définitivement la commande "+label+" ?\n\nCette action est irréversible. Si elle a généré un tampon de fidélité ou un cadeau non réclamé, ceux-ci seront également annulés."))return;btn.disabled=true;btn.textContent="Suppression…";var result=await db.rpc("admin_delete_order",{p_order_id:orderId});if(result.error){btn.disabled=false;btn.textContent="Supprimer";$("adminMsg").textContent="Commande non supprimée : "+result.error.message;return;}$("adminMsg").textContent="Commande supprimée.";await loadOrders();await loadCustomers();await loadRewards();};});
 }
 async function loadCustomers(){
   if(!db)return;$("customersMsg").textContent="Chargement…";
@@ -1309,7 +1310,7 @@ async function loadCustomers(){
     var progress=count%10;
     if(count>0&&progress===0&&pendingUsers[c.user_id])progress=10;
     var stamps=Array.from({length:10},function(_,i){return '<span class="admin-loyalty-stamp '+(i<progress?'done':'')+'">'+(i<progress?'✓':'')+'</span>';}).join("");
-    return '<tr><td><b>'+adminSafe(c.full_name||"Client")+'</b></td><td>'+adminSafe(c.phone)+'</td><td>'+adminSafe(c.email)+'</td><td>'+adminSafe(c.order_count||0)+'</td><td><div class="admin-loyalty-wrap"><div class="admin-loyalty-stamps" aria-label="'+progress+' tampons sur 10">'+stamps+'</div><span class="admin-loyalty-count">'+progress+' / 10 · '+count+' tampon(s) au total</span><div class="admin-loyalty-actions"><button type="button" class="admin-action loyalty-adjust" data-user="'+adminSafe(c.user_id)+'" data-delta="-1" aria-label="Retirer un tampon">−</button><button type="button" class="admin-action loyalty-adjust" data-user="'+adminSafe(c.user_id)+'" data-delta="1" aria-label="Ajouter un tampon">+</button></div></div></td><td>'+adminSafe(c.created_at?new Date(c.created_at).toLocaleDateString("fr-FR"):"")+'</td></tr>';
+    return '<tr><td data-label="Client"><b>'+adminSafe(c.full_name||"Client")+'</b></td><td data-label="Téléphone">'+adminSafe(c.phone)+'</td><td data-label="E-mail">'+adminSafe(c.email)+'</td><td data-label="Commandes">'+adminSafe(c.order_count||0)+'</td><td data-label="Carte fidélité"><div class="admin-loyalty-wrap"><div class="admin-loyalty-stamps" aria-label="'+progress+' tampons sur 10">'+stamps+'</div><span class="admin-loyalty-count">'+progress+' / 10 · '+count+' tampon(s) au total</span><div class="admin-loyalty-actions"><button type="button" class="admin-action loyalty-adjust" data-user="'+adminSafe(c.user_id)+'" data-delta="-1" aria-label="Retirer un tampon">−</button><button type="button" class="admin-action loyalty-adjust" data-user="'+adminSafe(c.user_id)+'" data-delta="1" aria-label="Ajouter un tampon">+</button></div></div></td><td data-label="Inscription">'+adminSafe(c.created_at?new Date(c.created_at).toLocaleDateString("fr-FR"):"")+'</td></tr>';
   }).join("")||'<tr><td colspan="6">Aucun client enregistré.</td></tr>';
   $("customersRows").querySelectorAll(".loyalty-adjust").forEach(function(btn){btn.onclick=async function(){
     var delta=Number(btn.dataset.delta);btn.disabled=true;$("customersMsg").textContent="Mise à jour de la carte fidélité…";
@@ -1481,6 +1482,85 @@ loadPublicProducts();
 .product-form-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 @media(max-width:760px){.product-form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.product-price-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:420px){.product-form-grid{grid-template-columns:1fr}}
+</style>
+
+<style id="anou-admin-luxe-redesign">
+/* ANOU STORE — back-office raffiné, sans modifier les fonctions */
+#adminPanel{max-width:1440px;padding:34px clamp(14px,3vw,42px) 60px;margin:0 auto}
+#adminPanel>.admin-top{position:relative;overflow:hidden;padding:28px 30px;border:1px solid rgba(217,179,108,.42);border-radius:22px;background:radial-gradient(circle at 90% 0%,rgba(190,145,77,.23),transparent 34%),linear-gradient(125deg,#160e14,#351827 62%,#54243b);color:#fff7eb;box-shadow:0 16px 38px rgba(34,15,26,.13)}
+#adminPanel>.admin-top:after{content:"A";position:absolute;right:28px;bottom:-62px;font:italic 210px/1 Georgia,serif;color:rgba(226,194,132,.08);pointer-events:none}
+#adminPanel>.admin-top .tag{color:#dfbf83;letter-spacing:.2em;font-size:10px}
+#adminPanel>.admin-top h2{color:#fff7eb;font-size:clamp(30px,4vw,42px);letter-spacing:.01em;margin:3px 0 6px}
+#adminPanel>.admin-top .admin-muted,#adminPanel>.admin-top a{color:#d8c9c0}
+#adminPanel>.admin-top a{text-decoration-color:#b9945c;text-underline-offset:3px}
+#adminPanel>.admin-top>.admin-action{position:relative;z-index:1;background:#d8b675;color:#21151a;border:0;padding:11px 19px}
+#adminPanel .admin-login{max-width:470px;margin:42px auto;padding:30px;border-radius:20px;box-shadow:0 18px 50px rgba(45,25,32,.08)}
+#adminPanel .admin-login h3{font-size:25px;margin-bottom:7px}
+#adminPanel .admin-login input{min-height:46px}
+#adminPanel .admin-action{border-radius:10px;background:linear-gradient(135deg,#d9bd83,#b98a4b);color:#261820;border:1px solid rgba(137,94,43,.22);font-weight:700;transition:transform .18s,filter .18s,box-shadow .18s}
+#adminPanel .admin-action:hover{filter:brightness(1.04);transform:translateY(-1px);box-shadow:0 6px 15px rgba(133,91,47,.16)}
+#adminPanel .admin-action:disabled{opacity:.5;transform:none;box-shadow:none;cursor:wait}
+#adminPanel .admin-stats{gap:14px;margin:22px 0}
+#adminPanel .admin-stat{position:relative;overflow:hidden;padding:19px 20px;border-radius:16px;background:linear-gradient(145deg,var(--surface),color-mix(in srgb,var(--surface) 88%,var(--gold)));box-shadow:0 7px 22px rgba(36,20,25,.045)}
+#adminPanel .admin-stat:after{content:"";position:absolute;width:66px;height:66px;right:-24px;top:-24px;border:1px solid color-mix(in srgb,var(--gold) 35%,transparent);border-radius:50%}
+#adminPanel .admin-stat span{font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+#adminPanel .admin-stat b{font-family:"Playfair Display",Georgia,serif;font-size:clamp(23px,2.8vw,31px)}
+#adminPanel .admin-nav{display:flex;gap:8px;flex-wrap:nowrap;overflow-x:auto;padding:5px 2px 12px;margin:20px 0 14px;scrollbar-width:thin}
+#adminPanel .admin-nav button{flex:0 0 auto;border:1px solid var(--line);border-radius:999px;padding:11px 19px;background:var(--surface);font-size:13px;font-weight:600;transition:all .18s}
+#adminPanel .admin-nav button.active{background:#321a29;color:#f8eddd;border-color:#321a29;box-shadow:0 5px 14px rgba(50,26,41,.17)}
+#adminPanel .admin-box:not(.admin-login){border-radius:18px;padding:clamp(15px,2vw,24px);box-shadow:0 8px 26px rgba(36,20,25,.045)}
+#adminPanel .admin-tab-panel h3{font-size:25px;line-height:1.2}
+#adminPanel .admin-tab-panel>.admin-top{padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:14px}
+#adminPanel .admin-tab-panel>.admin-top .admin-muted{margin-top:4px}
+#adminPanel .admin-table-wrap{border:1px solid var(--line);border-radius:13px;background:var(--surface)}
+#adminPanel .admin-table{border-collapse:separate;border-spacing:0;min-width:900px;font-size:12px}
+#adminPanel .admin-table th{padding:14px 12px;background:color-mix(in srgb,var(--bg) 78%,var(--gold));color:var(--muted);font-size:10px;letter-spacing:.11em}
+#adminPanel .admin-table th:first-child{border-radius:12px 0 0 0}
+#adminPanel .admin-table th:last-child{border-radius:0 12px 0 0}
+#adminPanel .admin-table td{padding:14px 12px;border-bottom:1px solid var(--line);line-height:1.55}
+#adminPanel .admin-table tbody tr:last-child td{border-bottom:0}
+#adminPanel .admin-table tbody tr:hover{background:color-mix(in srgb,var(--gold) 5%,var(--surface))}
+#adminPanel .admin-loyalty-wrap{min-width:150px;padding:9px 10px;border:1px solid color-mix(in srgb,var(--gold) 36%,var(--line));border-radius:12px;background:color-mix(in srgb,var(--gold) 5%,var(--surface))}
+#adminPanel .admin-loyalty-stamps{grid-template-columns:repeat(5,21px);gap:5px;margin-bottom:7px}
+#adminPanel .admin-loyalty-stamp{width:21px;height:21px;border-radius:50%;border:1px solid #c7a66b;font-size:10px;color:var(--muted);background:transparent}
+#adminPanel .admin-loyalty-stamp.done{background:linear-gradient(145deg,#e6ca8e,#b8893a);border-color:#b8893a;color:#281b18;box-shadow:0 2px 5px rgba(120,82,36,.15)}
+#adminPanel .admin-loyalty-count{font-size:10px;letter-spacing:.02em;margin-bottom:8px}
+#adminPanel .admin-loyalty-actions{gap:7px}
+#adminPanel .admin-loyalty-actions button{width:31px;height:29px;min-width:31px;padding:0;border-radius:8px;font-size:17px;line-height:1}
+#adminPanel .admin-loyalty-actions button:first-child{background:transparent;color:var(--muted);border:1px solid var(--line)}
+#adminPanel .admin-loyalty-actions button:last-child{background:#321a29;color:#f8eddd;border:1px solid #321a29}
+#adminPanel .admin-table select{border-radius:8px;padding:8px 9px}
+#adminPanel .product-admin-form{border-radius:15px;padding:18px;background:color-mix(in srgb,var(--bg) 55%,var(--surface))}
+#adminPanel .product-form-grid input,#adminPanel .product-form-grid select,#adminPanel .product-price-grid input{border-radius:9px;min-height:42px}
+#adminPanel .admin-error{margin:8px 0}
+@media(max-width:760px){
+ #adminPanel{padding:18px 12px 40px}
+ #adminPanel>.admin-top{padding:23px 20px;border-radius:18px;align-items:flex-start}
+ #adminPanel>.admin-top:after{right:12px;font-size:150px;bottom:-44px}
+ #adminPanel .admin-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ #adminPanel .admin-stat{padding:14px 13px;border-radius:13px}
+ #adminPanel .admin-stat span{font-size:9px;line-height:1.4;min-height:26px}
+ #adminPanel .admin-nav{margin:14px -2px 10px;gap:6px}
+ #adminPanel .admin-nav button{padding:10px 14px;font-size:12px}
+ #adminPanel .admin-box:not(.admin-login){padding:14px 11px;border-radius:15px}
+ #adminPanel .admin-tab-panel h3{font-size:22px}
+ #adminPanel #adminTabCustomers .admin-table-wrap{border:0;background:transparent;overflow:visible}
+ #adminPanel #adminTabCustomers .admin-table{min-width:0;width:100%;display:block}
+ #adminPanel #adminTabCustomers .admin-table thead{display:none}
+ #adminPanel #adminTabCustomers .admin-table tbody{display:grid;gap:12px}
+ #adminPanel #adminTabCustomers .admin-table tbody tr{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--surface);box-shadow:0 5px 16px rgba(36,20,25,.04)}
+ #adminPanel #adminTabCustomers .admin-table tbody td{display:flex;flex-direction:column;gap:3px;min-width:0;max-width:none;padding:8px 2px;border:0;overflow-wrap:anywhere;font-size:12px}
+ #adminPanel #adminTabCustomers .admin-table tbody td:before{content:attr(data-label);font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+ #adminPanel #adminTabCustomers .admin-table tbody td:first-child{grid-column:1/-1;font-size:15px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:4px}
+ #adminPanel #adminTabCustomers .admin-table tbody td:nth-child(3){grid-column:1/-1}
+ #adminPanel #adminTabCustomers .admin-table tbody td:nth-child(5){grid-column:1/-1}
+ #adminPanel #adminTabCustomers .admin-loyalty-wrap{width:100%;min-width:0;padding:10px 12px}
+ #adminPanel #adminTabCustomers .admin-loyalty-stamps{grid-template-columns:repeat(10,minmax(0,1fr));gap:5px}
+ #adminPanel #adminTabCustomers .admin-loyalty-stamp{width:100%;height:auto;aspect-ratio:1;font-size:10px}
+ #adminPanel #adminTabCustomers .admin-loyalty-actions button{width:36px;height:32px}
+ #adminPanel #adminTabCustomers .admin-table tbody tr>td[colspan]{grid-column:1/-1}
+}
+@media(max-width:390px){#adminPanel .admin-stats{grid-template-columns:1fr 1fr}#adminPanel #adminTabCustomers .admin-table tbody tr{grid-template-columns:1fr}#adminPanel #adminTabCustomers .admin-table tbody td,#adminPanel #adminTabCustomers .admin-table tbody td:first-child,#adminPanel #adminTabCustomers .admin-table tbody td:nth-child(3),#adminPanel #adminTabCustomers .admin-table tbody td:nth-child(5){grid-column:1}}
 </style>
 
 <div id="passwordRecoveryBox" style="display:none;position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.78);align-items:center;justify-content:center;padding:18px;">
