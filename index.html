@@ -1195,7 +1195,41 @@ $("claimReward").onclick=async function(){
   if(result.error||!result.data){$("rewardMessage").textContent="La sélection n’a pas pu être enregistrée. Contactez Anou Store.";return;}
   $("rewardMessage").textContent="Votre choix (« "+product.n+" ») est enregistré. Anou Store confirmera votre cadeau.";availableReward=null;$("rewardBox").hidden=true;await loadCustomerDashboard();
 };
-if(db)db.auth.onAuthStateChange(function(){setTimeout(refreshCustomerAccount,0);});
+if(db)db.auth.onAuthStateChange(function(event){
+  setTimeout(function(){
+    if(event==="PASSWORD_RECOVERY"){
+      var box=document.getElementById("passwordRecoveryBox");
+      if(box){box.style.display="flex";document.body.style.overflow="hidden";}
+    }else if(event==="SIGNED_IN"||event==="TOKEN_REFRESHED"){
+      refreshCustomerAccount();
+    }
+  },0);
+});
+
+// Réinitialisation du mot de passe après retour depuis le lien Supabase.
+(function(){
+  var form=document.getElementById("passwordRecoveryForm");
+  if(!form)return;
+  form.addEventListener("submit",async function(e){
+    e.preventDefault();
+    var p1=document.getElementById("recoveryPassword").value;
+    var p2=document.getElementById("recoveryPasswordConfirm").value;
+    var msg=document.getElementById("recoveryMessage");
+    var btn=document.getElementById("recoverySubmit");
+    if(p1.length<8){msg.textContent="Choisissez un mot de passe d’au moins 8 caractères.";return;}
+    if(p1!==p2){msg.textContent="Les deux mots de passe ne correspondent pas.";return;}
+    btn.disabled=true;msg.textContent="Mise à jour en cours…";
+    try{
+      var result=await db.auth.updateUser({password:p1});
+      if(result.error)throw result.error;
+      msg.textContent="Mot de passe modifié. Vous pouvez maintenant accéder à votre espace administrateur.";
+      document.getElementById("passwordRecoveryBox").style.display="none";
+      document.body.style.overflow="";
+      location.hash="#admin";
+    }catch(err){msg.textContent="Impossible de modifier le mot de passe : "+(err.message||"réessayez avec un nouveau lien.");}
+    finally{btn.disabled=false;}
+  });
+})();
 
 function setAdminView(){
   var on=location.hash==="#admin";
@@ -1433,4 +1467,19 @@ loadPublicProducts();
 @media(max-width:760px){.product-form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.product-price-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:420px){.product-form-grid{grid-template-columns:1fr}}
 </style>
+
+<div id="passwordRecoveryBox" style="display:none;position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.78);align-items:center;justify-content:center;padding:18px;">
+  <form id="passwordRecoveryForm" style="width:min(100%,440px);background:#171717;color:#fff;border:1px solid #b89a5a;border-radius:18px;padding:25px;box-shadow:0 20px 70px rgba(0,0,0,.45);">
+    <p style="color:#c8aa70;letter-spacing:.12em;font-size:11px;margin:0 0 8px;">ANOU STORE · SÉCURITÉ</p>
+    <h2 style="margin:0 0 10px;font-size:24px;">Nouveau mot de passe</h2>
+    <p style="color:#ccc;font-size:14px;line-height:1.5;">Le lien de récupération est reconnu. Choisissez maintenant un nouveau mot de passe pour votre compte.</p>
+    <label for="recoveryPassword" style="display:block;margin:15px 0 6px;font-size:13px;">Nouveau mot de passe</label>
+    <input id="recoveryPassword" type="password" minlength="8" autocomplete="new-password" required style="box-sizing:border-box;width:100%;padding:12px;border-radius:9px;border:1px solid #777;background:#242424;color:#fff;">
+    <label for="recoveryPasswordConfirm" style="display:block;margin:13px 0 6px;font-size:13px;">Confirmer le mot de passe</label>
+    <input id="recoveryPasswordConfirm" type="password" minlength="8" autocomplete="new-password" required style="box-sizing:border-box;width:100%;padding:12px;border-radius:9px;border:1px solid #777;background:#242424;color:#fff;">
+    <button id="recoverySubmit" type="submit" style="width:100%;margin-top:18px;padding:13px;border:0;border-radius:9px;background:#c8aa70;color:#171717;font-weight:700;cursor:pointer;">Enregistrer le nouveau mot de passe</button>
+    <p id="recoveryMessage" role="status" style="font-size:13px;line-height:1.5;margin:12px 0 0;color:#e7d6b3;"></p>
+  </form>
+</div>
+
 </body></html>
