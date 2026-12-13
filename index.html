@@ -548,6 +548,11 @@ html,body,header,section,article,footer,main,nav,.product-card,.card,.modal,.pan
 @media(max-width:560px){.theme-toggle{width:62px;min-width:62px;height:33px}.theme-knob{width:25px;height:25px;transform:translateX(29px)}.theme-toggle[aria-pressed="true"] .theme-knob{transform:translateX(0)}.account-btn{width:35px;height:35px;min-width:35px;padding:0}.account-btn svg{width:20px;height:20px}}
 @media(prefers-reduced-motion:reduce){html,body,header,section,article,footer,main,nav,.product-card,.card,.modal,.panel,.account-panel,.account-tabs button,.loyalty-card,.reward-box,.admin-card,.checkout-panel,#drawer,.cart-item,.product-modal,.size-panel,.theme-toggle,.theme-knob,.account-btn{transition:none!important}}
 
+
+/* Rupture de stock : produit visible, commande bloquée. */
+.stock-badge{position:absolute;z-index:3;top:12px;left:12px;padding:7px 10px;border-radius:999px;background:#332a27;color:#f3d7a0;border:1px solid #c5a36b;font-size:10px;font-weight:800;letter-spacing:.08em}
+.card.out-of-stock .pic img{filter:grayscale(.45);opacity:.72}
+.card .discover-card:disabled{opacity:.65;cursor:not-allowed;background:#555!important;color:#fff!important;border-color:#777!important}
 </style>
 </head>
 <body style="">
@@ -704,13 +709,13 @@ html,body,header,section,article,footer,main,nav,.product-card,.card,.modal,.pan
 <div id="cartToast" role="status" aria-live="polite"><span id="cartToastText">Ajouté au panier</span><button type="button" id="toastViewCart">Voir le panier</button></div>
 
 <div id="loyaltyPromo" class="loyalty-promo" aria-hidden="true"><section class="loyalty-promo-card" role="dialog" aria-modal="true" aria-labelledby="promoTitle"><button type="button" class="loyalty-promo-close" id="promoClose" aria-label="Fermer">×</button><div class="promo-brand">ANOUSTORE</div><p class="promo-eyebrow">LE PROGRAMME PRIVILÈGE</p><div class="promo-gift" aria-hidden="true"><svg viewBox="0 0 48 48" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 20h34v22H7z"></path><path d="M5 14h38v8H5z"></path><path d="M24 14v28"></path><path d="M24 14c-2-10-15-11-15-4 0 6 9 6 15 4Z"></path><path d="M24 14c2-10 15-11 15-4 0 6-9 6-15 4Z"></path></svg></div><h2 id="promoTitle">Un cadeau offert<br>avec votre 10ᵉ commande</h2><p>Chaque commande livrée et payée vous rapproche de votre récompense. À votre dixième commande, votre achat est accompagné d’un cadeau : choisissez le parfum offert parmi notre catalogue.</p><div class="promo-steps" aria-label="Dix commandes pour un cadeau"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>✦</span></div><button type="button" class="promo-cta" id="promoJoin">Créer mon compte &amp; découvrir</button><p class="promo-note">Une commande livrée et payée = un tampon · Cadeau offert avec la 10ᵉ commande</p></section></div>
-<div id="accountModal" class="account-overlay" aria-hidden="true"><section class="account-panel" role="dialog" aria-modal="true" aria-labelledby="accountTitle"><div class="account-head"><div><p class="tag">Anou Store · Espace client</p><h2 id="accountTitle">Mon compte</h2></div><button type="button" id="accountClose" aria-label="Fermer">×</button></div><div id="accountAuth"><div class="account-tabs"><button type="button" class="active" data-auth-mode="login">Connexion</button><button type="button" data-auth-mode="signup">Créer un compte</button></div><div id="accountSignupFields" hidden=""><label>Nom et prénom</label><input id="accountName" autocomplete="name" placeholder="Votre nom"><label>Téléphone</label><input id="accountPhone" type="tel" autocomplete="tel" placeholder="Votre numéro de téléphone"></div><label>Adresse e-mail</label><input id="accountEmail" type="email" autocomplete="email" placeholder="nom@exemple.com"><label>Mot de passe</label><input id="accountPassword" type="password" autocomplete="current-password" placeholder="Au moins 8 caractères"><button type="button" class="admin-action account-submit" id="accountSubmit">Se connecter</button><p id="accountMessage" class="admin-error" aria-live="polite">La connexion sera disponible après configuration de Supabase (URL et clé publique).</p><p class="admin-muted">Un compte permet de retrouver vos commandes et votre carte fidélité sur vos appareils.</p></div><div id="accountDashboard" hidden=""><div class="account-welcome"><div><b id="accountWelcomeName">Bienvenue</b><p id="accountWelcomeEmail" class="admin-muted"></p></div><button type="button" class="account-logout" id="accountLogout">Déconnexion</button></div><div class="loyalty-card"><div class="loyalty-top"><span>ANOU STORE</span><span>CARTE PRIVILÈGE</span></div><h3>Votre fidélité est récompensée</h3><p id="loyaltyStatus">0 commande validée sur 10</p><div class="loyalty-stamps" id="loyaltyStamps"></div><p class="loyalty-caption">10 commandes payées = 1 parfum gratuit au choix.</p></div><div id="rewardBox" class="reward-box" hidden=""><h3>🎁 Votre cadeau est disponible !</h3><p>Choisissez un parfum parmi le catalogue. L’équipe Anou Store confirmera votre cadeau.</p><label for="rewardProduct">Votre parfum offert</label><select id="rewardProduct"></select><button type="button" class="admin-action" id="claimReward">Choisir ce cadeau</button><p id="rewardMessage" class="admin-error"></p></div><div class="account-orders"><h3>Mes commandes</h3><div id="customerOrders" class="admin-muted">Chargement…</div></div></div></section></div>
+<div id="accountModal" class="account-overlay" aria-hidden="true"><section class="account-panel" role="dialog" aria-modal="true" aria-labelledby="accountTitle"><div class="account-head"><div><p class="tag">Anou Store · Espace client</p><h2 id="accountTitle">Mon compte</h2></div><button type="button" id="accountClose" aria-label="Fermer">×</button></div><div id="accountAuth"><div class="account-tabs"><button type="button" class="active" data-auth-mode="login">Connexion</button><button type="button" data-auth-mode="signup">Créer un compte</button></div><div id="accountSignupFields" hidden=""><label>Nom et prénom</label><input id="accountName" autocomplete="name" placeholder="Votre nom"><label>Téléphone</label><input id="accountPhone" type="tel" autocomplete="tel" placeholder="Votre numéro de téléphone"></div><label>Adresse e-mail</label><input id="accountEmail" type="email" autocomplete="email" placeholder="nom@exemple.com"><label>Mot de passe</label><input id="accountPassword" type="password" autocomplete="current-password" placeholder="Au moins 8 caractères"><button type="button" class="admin-action account-submit" id="accountSubmit">Se connecter</button><p id="accountMessage" class="admin-error" aria-live="polite">La connexion sera disponible après configuration du service de compte.</p><p class="admin-muted">Un compte permet de retrouver vos commandes et votre carte fidélité sur vos appareils.</p></div><div id="accountDashboard" hidden=""><div class="account-welcome"><div><b id="accountWelcomeName">Bienvenue</b><p id="accountWelcomeEmail" class="admin-muted"></p></div><button type="button" class="account-logout" id="accountLogout">Déconnexion</button></div><div class="loyalty-card"><div class="loyalty-top"><span>ANOU STORE</span><span>CARTE PRIVILÈGE</span></div><h3>Votre fidélité est récompensée</h3><p id="loyaltyStatus">0 commande validée sur 10</p><div class="loyalty-stamps" id="loyaltyStamps"></div><p class="loyalty-caption">10 commandes payées = 1 parfum gratuit au choix.</p></div><div id="rewardBox" class="reward-box" hidden=""><h3>🎁 Votre cadeau est disponible !</h3><p>Choisissez un parfum parmi le catalogue. L’équipe Anou Store confirmera votre cadeau.</p><label for="rewardProduct">Votre parfum offert</label><select id="rewardProduct"></select><button type="button" class="admin-action" id="claimReward">Choisir ce cadeau</button><p id="rewardMessage" class="admin-error"></p></div><div class="account-orders"><h3>Mes commandes</h3><div id="customerOrders" class="admin-muted">Chargement…</div></div></div></section></div>
 
 <section id="adminPanel" aria-label="Administration Anou Store">
   <div class="admin-top"><div><p class="tag">ANOU STORE · BACK-OFFICE</p><h2>Administration</h2><p class="admin-muted">Espace privé de gestion de la boutique · <a href="#boutique" onclick="location.hash='';return false;">Retour à la boutique</a></p></div><button type="button" class="admin-action" id="adminLogout" style="display:none">Déconnexion</button></div>
   <div class="admin-box admin-login" id="adminLoginBox">
     <h3>Connexion administrateur</h3>
-    <p class="admin-muted">Utilise le compte dont le rôle admin a été attribué dans Supabase.</p>
+    <p class="admin-muted">Utilise ton compte administrateur.</p>
     <input id="adminEmail" type="email" placeholder="Adresse e-mail" autocomplete="username">
     <input id="adminPassword" type="password" placeholder="Mot de passe" autocomplete="current-password">
     <button type="button" class="admin-action" id="adminLogin">Se connecter</button>
@@ -730,8 +735,7 @@ html,body,header,section,article,footer,main,nav,.product-card,.card,.modal,.pan
       <button type="button" data-admin-tab="rewards">Fidélité &amp; cadeaux</button>
     </div>
     <div class="admin-box admin-tab-panel" id="adminTabCatalog">
-      <div class="admin-top"><div><h3>Gestion du catalogue</h3><p class="admin-muted">Ajoute, modifie ou désactive tes parfums. Les changements sont enregistrés dans Supabase.</p></div><button type="button" class="admin-action" id="refreshProducts">Actualiser</button></div>
-      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0"><button type="button" class="admin-action" id="importNewPerfumes">Importer les 70 nouveaux parfums</button><span class="admin-muted">Import sécurisé : les références déjà présentes avec les mêmes prix seront ignorées.</span></div>
+      <div class="admin-top"><div><h3>Gestion du catalogue</h3><p class="admin-muted">Ajoute, modifie tes parfums et signale les ruptures de stock sans retirer les produits du catalogue.</p></div><button type="button" class="admin-action" id="refreshProducts">Actualiser</button></div>
       <p id="productsMsg" class="admin-error" aria-live="polite"></p>
       <form id="productForm" class="product-admin-form">
         <input type="hidden" id="productLegacyId">
@@ -758,10 +762,10 @@ html,body,header,section,article,footer,main,nav,.product-card,.card,.modal,.pan
         </div>
         <div class="product-form-actions"><button type="submit" class="admin-action" id="saveProduct">Ajouter le parfum</button><button type="button" class="admin-action" id="cancelProductEdit" style="display:none">Annuler la modification</button></div>
       </form>
-      <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Photo</th><th>Parfum</th><th>Marque / catégorie</th><th>Prix</th><th>Visibilité</th><th>Actions</th></tr></thead><tbody id="productsRows"></tbody></table></div>
+      <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Photo</th><th>Parfum</th><th>Marque / catégorie</th><th>Prix</th><th>État du stock</th><th>Actions</th></tr></thead><tbody id="productsRows"></tbody></table></div>
     </div>
     <div class="admin-box admin-tab-panel active" id="adminTabOrders">
-      <div class="admin-top"><div><h3>Gestion des commandes</h3><p class="admin-muted">Les modifications sont enregistrées dans Supabase.</p></div><button type="button" class="admin-action" id="refreshOrders">Actualiser</button></div>
+      <div class="admin-top"><div><h3>Gestion des commandes</h3><p class="admin-muted">Les modifications sont enregistrées automatiquement.</p></div><button type="button" class="admin-action" id="refreshOrders">Actualiser</button></div>
       <p id="adminMsg" class="admin-error" aria-live="polite"></p>
       <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Commande / date</th><th>Client &amp; adresse</th><th>Articles</th><th>Total</th><th>Livraison</th><th>Paiement</th><th>État</th><th>Actions</th></tr></thead><tbody id="ordersRows"></tbody></table></div>
     </div>
@@ -773,7 +777,7 @@ html,body,header,section,article,footer,main,nav,.product-card,.card,.modal,.pan
     <div class="admin-box admin-tab-panel" id="adminTabRewards">
       <div class="admin-top"><div><h3>Fidélité &amp; cadeaux</h3><p class="admin-muted">Récompenses générées après 10 commandes payées.</p></div><button type="button" class="admin-action" id="refreshRewards">Actualiser</button></div>
       <p id="rewardsMsg" class="admin-error"></p>
-      <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Client</th><th>Commande gagnante</th><th>Cadeau choisi</th><th>État</th><th>Date</th></tr></thead><tbody id="rewardsRows"></tbody></table></div>
+      <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Client</th><th>Commande gagnante</th><th>Cadeau choisi</th><th>État</th><th>Date</th><th>Actions</th></tr></thead><tbody id="rewardsRows"></tbody></table></div>
     </div>
   </div>
   <p class="admin-muted"><a href="#catalogue">← Retour à la boutique</a></p>
@@ -1041,6 +1045,7 @@ function renderFilters(){
 var selectedProduct = null;
 var SIZES = [{ml:30,price:1000},{ml:50,price:1500},{ml:80,price:2000},{ml:100,price:2500}];
 function priceFor(size, product){var defaults={30:1000,50:1500,80:2000,100:2500};var prices=product&&product.prices?product.prices:{};return Number(prices[String(size)]||defaults[size]||0);}
+function productDisplayName(product){var prices=product&&product.prices?product.prices:{};var multiplier=Number(product&&product.multiplier)||Number(prices["30"])/1000||1;return (product&&product.n?product.n:"")+(multiplier>1?" x"+multiplier:"");}
 function perfumeStageStyle(x){
   var color=/^#[0-9a-fA-F]{6}$/.test(x.col||"")?x.col:"#8a6b54";
   var accent=/^#[0-9a-fA-F]{6}$/.test(x.st||"")?x.st:color;
@@ -1050,11 +1055,11 @@ function renderGrid(){
   var results=P.filter(productMatches);
   $("resultsCount").textContent=results.length+" parfum"+(results.length>1?"s":"")+" trouvé"+(results.length>1?"s":"");
   $("grid").innerHTML = results.length ? results.map(function(x){
-    return '<article class="card" data-product="'+x.id+'" tabindex="0" role="button" aria-label="Découvrir '+x.n+'">'+
-      '<div class="pic"'+perfumeStageStyle(x)+'>'+(x.img?'<img src="'+x.img+'" alt="Flacon du parfum '+x.n+'" loading="lazy" onerror="this.onerror=null;this.alt=\'Photo du flacon indisponible\';this.style.opacity=\'0.25\';this.parentNode.classList.add(\'image-missing\')">':'<div class="no-image"><span>ANOU STORE</span><b>'+x.n+'</b></div>')+'</div>'+
-      '<h3>'+x.n+'</h3><div class="tag"><span class="g">'+x.g+'</span>'+x.maison+' · '+x.y+'</div>'+
+    return '<article class="card '+(x.is_out_of_stock?'out-of-stock':'')+'" data-product="'+x.id+'" tabindex="0" role="button" aria-label="Découvrir '+productDisplayName(x)+'">'+
+      (x.is_out_of_stock?'<div class="stock-badge">RUPTURE DE STOCK</div>':'')+'<div class="pic"'+perfumeStageStyle(x)+'>'+(x.img?'<img src="'+x.img+'" alt="Flacon du parfum '+productDisplayName(x)+'" loading="lazy" onerror="this.onerror=null;this.alt=\'Photo du flacon indisponible\';this.style.opacity=\'0.25\';this.parentNode.classList.add(\'image-missing\')">':'<div class="no-image"><span>ANOU STORE</span><b>'+x.n+'</b></div>')+'</div>'+
+      '<h3>'+productDisplayName(x)+'</h3><div class="tag"><span class="g">'+x.g+'</span>'+x.maison+' · '+x.y+'</div>'+
       '<div class="notes"><i>'+x.f+'</i><br><b>Tête</b> : '+x.t+'<br><b>Cœur</b> : '+x.h+'<br><b>Fond</b> : '+x.b+'</div>'+
-      '<button class="select-size discover-card" type="button" data-product="'+x.id+'">Découvrir</button></article>';
+      '<button class="select-size discover-card" type="button" data-product="'+x.id+'" '+(x.is_out_of_stock?'disabled aria-disabled="true"':'')+'>'+(x.is_out_of_stock?'Indisponible':'Découvrir')+'</button></article>';
   }).join("") : '<div class="empty" style="grid-column:1/-1">Aucun parfum ne correspond à votre recherche.<br><small>Essayez un autre nom, une maison ou une note.</small></div>';
 }
 var selectedSize = 50, selectedQty = 1, selectedIntent = "cart", directPurchaseReturnCart = null;
@@ -1070,10 +1075,11 @@ function openSize(id,intent){
   selectedIntent=intent||"cart";
   selectedProduct=P.filter(function(x){return x.id===id})[0];
   if(!selectedProduct)return;
+  if(selectedProduct.is_out_of_stock){showCartToast("Ce parfum est actuellement en rupture de stock.");return;}
   selectedSize=50;selectedQty=1;
-  $("sizeProductName").textContent=selectedProduct.n+" · "+selectedProduct.f;
+  $("sizeProductName").textContent=productDisplayName(selectedProduct)+" · "+selectedProduct.f;
   $("modalProductPhoto").setAttribute("style",perfumeStageStyle(selectedProduct).replace(/^ style="|"$/g,""));
-  $("modalProductPhoto").innerHTML=selectedProduct.img?'<img src="'+selectedProduct.img+'" alt="Flacon de '+selectedProduct.n+'">':'<div class="no-image"><span>ANOU STORE</span><b>'+selectedProduct.n+'</b></div>';
+  $("modalProductPhoto").innerHTML=selectedProduct.img?'<img src="'+selectedProduct.img+'" alt="Flacon de '+productDisplayName(selectedProduct)+'">':'<div class="no-image"><span>ANOU STORE</span><b>'+selectedProduct.n+'</b></div>';
   $("modalNotes").textContent="Tête : "+selectedProduct.t+" · Cœur : "+selectedProduct.h+" · Fond : "+selectedProduct.b;
   updateSizeModal();
   $("sizeModal").classList.add("open");
@@ -1175,7 +1181,7 @@ function showCartToast(message){
   cartToastTimer=setTimeout(function(){$("cartToast").classList.remove("show")},5200);
 }
 function toggle(o){$("drawer").classList.toggle("open",o);$("veil").classList.toggle("open",o)}
-function openCheckout(){if(!Object.keys(cart).length){$("msg").textContent="Ajoutez d’abord un parfum au panier.";return}renderCart();$("checkoutModal").classList.add("open");document.body.style.overflow="hidden"}
+function openCheckout(){if(!Object.keys(cart).length){$("msg").textContent="Ajoutez d’abord un parfum au panier.";return}var unavailable=Object.keys(cart).some(function(key){var id=Number(key.split("_")[0]);var p=P.filter(function(x){return x.id===id})[0];return !p||p.is_out_of_stock;});if(unavailable){$("msg").textContent="Un parfum de votre panier est en rupture de stock. Retirez-le pour continuer.";return}renderCart();$("checkoutModal").classList.add("open");document.body.style.overflow="hidden"}
 function closeCheckout(){$("checkoutModal").classList.remove("open");document.body.style.overflow="";if(directPurchaseReturnCart){cart=directPurchaseReturnCart;directPurchaseReturnCart=null;renderCart()}}
 $("filters").onclick = function(e){var c=e.target.getAttribute("data-c");if(c){cur=c;renderFilters();renderGrid()}};
 $("productSearch").addEventListener("input",function(){searchCur=this.value;renderGrid()});
@@ -1239,7 +1245,7 @@ $("send").onclick = async function(){
   var wilaya=$("wilaya").value, daira=$("daira").value, commune=$("commune").value, addr=$("addr").value.trim();
   if(!name||!phone||!method||!wilaya||!daira||!commune||!addr){$("msg").textContent="Merci de remplir tous les champs obligatoires (*) avant de continuer.";return;}
   if(!/^[-+0-9 ()]{8,20}$/.test(phone)){$("msg").textContent="Vérifiez le numéro de téléphone saisi.";return;}
-  if(!db){$("msg").textContent="La réception des commandes n’est pas encore configurée. L’administrateur doit connecter la base de données Supabase au site.";return;}
+  if(!db){$("msg").textContent="La réception des commandes n’est pas encore configurée. Contacte l’administrateur de la boutique.";return;}
   var subtotal=cartSubtotal(), ship=shippingCost(), total=subtotal+ship;
   var orderItems=ids.map(function(key){var bits=key.split("_"),id=+bits[0],size=+bits[1],x=P.filter(function(p){return p.id===id})[0];return {product_id:id,name:x.n,size_ml:size,quantity:cart[key],unit_price:priceFor(size,x),line_total:priceFor(size,x)*cart[key]};});
   var currentAuth=await db.auth.getUser();var order={user_id:(currentAuth.data&&currentAuth.data.user)?currentAuth.data.user.id:null,customer_name:name,phone:phone,delivery_method:method,payment_method:"Paiement à la livraison",payment_status:"À encaisser",wilaya:wilaya,daira:daira,commune:commune,address:addr,items:orderItems,subtotal:subtotal,shipping:ship,total:total,status:"Nouvelle"};
@@ -1271,7 +1277,7 @@ $("accountModal").addEventListener("click",function(e){if(e.target===$("accountM
 function setAuthMode(mode){authMode=mode;document.querySelectorAll("[data-auth-mode]").forEach(function(b){b.classList.toggle("active",b.dataset.authMode===mode);});$("accountSignupFields").hidden=mode!=="signup";$("accountSubmit").textContent=mode==="signup"?"Créer mon compte":"Se connecter";$("accountMessage").textContent="";}
 document.querySelectorAll("[data-auth-mode]").forEach(function(b){b.onclick=function(){setAuthMode(b.dataset.authMode);};});
 async function refreshCustomerAccount(){
-  if(!db){$("accountMessage").textContent="La connexion sera disponible après configuration de Supabase (URL et clé publique).";return;}
+  if(!db){$("accountMessage").textContent="La connexion sera disponible après configuration du service de compte.";return;}
   var session=await db.auth.getSession();currentCustomer=session.data&&session.data.session?session.data.session.user:null;
   if(currentCustomer&&currentCustomer.app_metadata&&currentCustomer.app_metadata.role==="admin"){
     currentCustomer=null;$("accountAuth").hidden=false;$("accountDashboard").hidden=true;
@@ -1284,7 +1290,7 @@ async function refreshCustomerAccount(){
   if(currentCustomer)await loadCustomerDashboard();
 }
 $("accountSubmit").onclick=async function(){
-  if(!db){$("accountMessage").textContent="Configurez d’abord Supabase pour activer les comptes.";return;}
+  if(!db){$("accountMessage").textContent="Le service de compte doit d’abord être configuré.";return;}
   var email=$("accountEmail").value.trim(),password=$("accountPassword").value;
   if(!email||password.length<8){$("accountMessage").textContent="Saisissez un e-mail valide et un mot de passe d’au moins 8 caractères.";return;}
   var result;
@@ -1312,22 +1318,22 @@ async function loadCustomerDashboard(){
   if(!currentCustomer||!db)return;
   var meta=currentCustomer.user_metadata||{};$("accountWelcomeName").textContent=meta.full_name||currentCustomer.email||"Bienvenue";$("accountWelcomeEmail").textContent=currentCustomer.email||"";
   var profile=await db.from("customer_profiles").select("loyalty_count").eq("user_id",currentCustomer.id).maybeSingle();
-  if(profile.error){$("loyaltyStatus").textContent="Carte fidélité indisponible : exécutez le script SQL fourni dans Supabase.";$("loyaltyStamps").innerHTML="";return;}
+  if(profile.error){$("loyaltyStatus").textContent="Carte fidélité momentanément indisponible. Contacte l’équipe de la boutique.";$("loyaltyStamps").innerHTML="";return;}
   var count=profile.data?Number(profile.data.loyalty_count||0):0;var progress=count%10;
   $("loyaltyStatus").textContent=progress+" / 10 commandes validées";
   $("loyaltyStamps").innerHTML=Array.from({length:10},function(_,i){return '<div class="loyalty-stamp '+(i<progress?'done':'')+'">'+(i<progress?'✓':'✦')+'</div>';}).join("");
   var rewards=await db.from("loyalty_rewards").select("id,status").eq("user_id",currentCustomer.id).eq("status","available").order("created_at",{ascending:true}).limit(1);
   availableReward=rewards.data&&rewards.data.length?rewards.data[0]:null;$("rewardBox").hidden=!availableReward;
-  if(availableReward){$("loyaltyStatus").textContent="10 / 10 commandes validées — cadeau gagné";$("loyaltyStamps").innerHTML=Array.from({length:10},function(){return '<div class="loyalty-stamp done">✓</div>';}).join("");$("rewardProduct").innerHTML='<option value="">Choisir un parfum</option>'+P.map(function(p){return '<option value="'+p.id+'">'+p.n+'</option>';}).join("");$("rewardMessage").textContent="";}
+  if(availableReward){$("loyaltyStatus").textContent="10 / 10 commandes validées — cadeau gagné";$("loyaltyStamps").innerHTML=Array.from({length:10},function(){return '<div class="loyalty-stamp done">✓</div>';}).join("");$("rewardProduct").innerHTML='<option value="">Choisir un parfum</option>'+P.filter(function(p){var mult=Number(p.multiplier)||Number((p.prices||{})["30"])/1000||1;return !p.is_out_of_stock&&mult<=1;}).map(function(p){return '<option value="'+p.id+'">'+productDisplayName(p)+'</option>';}).join("");$("rewardMessage").textContent="";}
   var orders=await db.from("orders").select("id,created_at,status,payment_status,total,items").eq("user_id",currentCustomer.id).order("created_at",{ascending:false}).limit(30);
   if(orders.error){$("customerOrders").textContent="Historique indisponible pour le moment.";return;}
   $("customerOrders").innerHTML=orders.data.length?orders.data.map(function(o){var date=new Date(o.created_at).toLocaleDateString("fr-FR");var items=(o.items||[]).map(function(i){return i.name+" · "+i.size_ml+" ml × "+i.quantity;}).join(", ");return '<div class="customer-order"><b>AS-'+String(o.id).padStart(5,"0")+' · '+fmt(o.total)+'</b><br><span>'+date+' · '+String(o.status||"En traitement")+' · Paiement : '+String(o.payment_status||"À encaisser")+'</span><br><span>'+items+'</span></div>';}).join(""):'Aucune commande liée à ce compte pour le moment.';
 }
 $("claimReward").onclick=async function(){
-  if(!db||!availableReward||!currentCustomer)return;var id=Number($("rewardProduct").value);var product=P.filter(function(p){return p.id===id})[0];if(!product){$("rewardMessage").textContent="Choisissez un parfum dans la liste.";return;}
+  if(!db||!availableReward||!currentCustomer)return;var id=Number($("rewardProduct").value);var product=P.filter(function(p){return p.id===id})[0];var multiplier=product?(Number(product.multiplier)||Number((product.prices||{})["30"])/1000||1):99;if(!product||product.is_out_of_stock||multiplier>1){$("rewardMessage").textContent="Ce parfum ne peut pas être offert. Choisissez un parfum standard disponible.";return;}
   var result=await db.from("loyalty_rewards").update({status:"claimed",selected_product_id:product.id,selected_product_name:product.n,claimed_at:new Date().toISOString()}).eq("id",availableReward.id).eq("status","available").select("id").maybeSingle();
   if(result.error||!result.data){$("rewardMessage").textContent="La sélection n’a pas pu être enregistrée. Contactez Anou Store.";return;}
-  $("rewardMessage").textContent="Votre choix (« "+product.n+" ») est enregistré. Anou Store confirmera votre cadeau.";availableReward=null;$("rewardBox").hidden=true;await loadCustomerDashboard();
+  $("rewardMessage").textContent="Votre choix (« "+productDisplayName(product)+" ») est enregistré. Anou Store confirmera votre cadeau.";availableReward=null;$("rewardBox").hidden=true;await loadCustomerDashboard();
 };
 if(db)db.auth.onAuthStateChange(function(event){
   setTimeout(function(){
@@ -1340,7 +1346,7 @@ if(db)db.auth.onAuthStateChange(function(event){
   },0);
 });
 
-// Réinitialisation du mot de passe après retour depuis le lien Supabase.
+// Réinitialisation du mot de passe après retour depuis le lien de confirmation.
 (function(){
   var form=document.getElementById("passwordRecoveryForm");
   if(!form)return;
@@ -1379,7 +1385,7 @@ document.querySelectorAll("[data-admin-tab]").forEach(function(btn){btn.onclick=
 function adminSafe(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function adminMoney(v){return fmt(Number(v||0));}
 async function loadAdminSession(){
-  if(!db){$("adminLoginMsg").textContent="Configuration Supabase absente : renseigne l’URL et la clé publique dans le HTML.";return;}
+  if(!db){$("adminLoginMsg").textContent="Configuration du service de gestion absente.";return;}
   var session=await db.auth.getSession();
   var user=session.data&&session.data.session?session.data.session.user:null;
   var isAdmin=!!(user&&user.app_metadata&&user.app_metadata.role==="admin");
@@ -1429,7 +1435,7 @@ async function loadOrders(){
   }).join("")||'<tr><td colspan="8">Aucune commande pour le moment.</td></tr>';
   $("ordersRows").querySelectorAll(".order-status").forEach(function(sel){sel.onchange=async function(){sel.disabled=true;var u=await db.from("orders").update({status:sel.value}).eq("id",sel.dataset.order);sel.disabled=false;if(u.error){$("adminMsg").textContent="Statut non modifié : "+u.error.message;}else{$("adminMsg").textContent="Statut mis à jour.";await loadOrders();await loadCustomers();await loadRewards();}};});
   $("ordersRows").querySelectorAll(".order-payment").forEach(function(sel){sel.onchange=async function(){sel.disabled=true;var u=await db.from("orders").update({payment_status:sel.value}).eq("id",sel.dataset.paymentOrder);sel.disabled=false;if(u.error){$("adminMsg").textContent="Paiement non modifié : "+u.error.message;}else{$("adminMsg").textContent="Paiement mis à jour.";await loadOrders();await loadCustomers();await loadRewards();}};});
-  $("ordersRows").querySelectorAll(".order-delete").forEach(function(btn){btn.onclick=async function(){var orderId=btn.dataset.deleteOrder;var label="AS-"+String(orderId).padStart(5,"0");if(!confirm("Supprimer définitivement la commande "+label+" ?\n\nCette action est irréversible. Si elle a généré un tampon de fidélité ou un cadeau non réclamé, ceux-ci seront également annulés."))return;btn.disabled=true;btn.textContent="Suppression…";var result=await db.rpc("admin_delete_order",{p_order_id:orderId});if(result.error){btn.disabled=false;btn.textContent="Supprimer";$("adminMsg").textContent="Commande non supprimée : "+result.error.message;return;}$("adminMsg").textContent="Commande supprimée.";await loadOrders();await loadCustomers();await loadRewards();};});
+  $("ordersRows").querySelectorAll(".order-delete").forEach(function(btn){btn.onclick=async function(){var orderId=btn.dataset.deleteOrder;var label="AS-"+String(orderId).padStart(5,"0");if(!confirm("Supprimer définitivement la commande "+label+" ?\n\nCette action est irréversible. Si elle a généré un tampon de fidélité ou un cadeau non réclamé, ceux-ci seront également annulés."))return;btn.disabled=true;btn.textContent="Suppression…";var linked=await db.from("loyalty_rewards").delete().eq("earned_order_id",orderId);if(linked.error){btn.disabled=false;btn.textContent="Supprimer";$("adminMsg").textContent="Commande non supprimée : impossible d’annuler le cadeau associé. "+linked.error.message;return;}var result=await db.from("orders").delete().eq("id",orderId);if(result.error){btn.disabled=false;btn.textContent="Supprimer";$("adminMsg").textContent="Commande non supprimée : "+result.error.message;await loadRewards();return;}$("adminMsg").textContent="Commande et récompense associée supprimées.";await loadOrders();await loadCustomers();await loadRewards();};});
 }
 async function loadCustomers(){
   if(!db)return;$("customersMsg").textContent="Chargement…";
@@ -1461,19 +1467,20 @@ async function loadRewards(){
   var users={};(await db.rpc("admin_list_customers")).data?.forEach(function(c){users[c.user_id]=c.full_name||c.email||c.user_id;});
   $("rewardsMsg").textContent="";
   $("rewardsRows").innerHTML=(r.data||[]).map(function(x){
-    return '<tr><td>'+adminSafe(users[x.user_id]||x.user_id)+'</td><td>'+adminSafe(x.earned_order_id||"—")+'</td><td>'+adminSafe(x.selected_product_name||"Non choisi")+'</td><td><span class="admin-pill">'+adminSafe(x.status)+'</span></td><td>'+adminSafe(x.created_at?new Date(x.created_at).toLocaleDateString("fr-FR"):"")+'</td></tr>';
-  }).join("")||'<tr><td colspan="5">Aucun cadeau pour le moment.</td></tr>';
+    return '<tr><td>'+adminSafe(users[x.user_id]||x.user_id)+'</td><td>'+adminSafe(x.earned_order_id||"—")+'</td><td>'+adminSafe(x.selected_product_name||"Non choisi")+'</td><td><span class="admin-pill">'+adminSafe(x.status)+'</span></td><td>'+adminSafe(x.created_at?new Date(x.created_at).toLocaleDateString("fr-FR"):"")+'</td><td><button type="button" class="admin-action reward-delete" data-delete-reward="'+adminSafe(x.id)+'" style="background:#8b343b;color:#fff;border-color:#8b343b;padding:7px 10px">Supprimer</button></td></tr>';
+  }).join("")||'<tr><td colspan="6">Aucun cadeau pour le moment.</td></tr>';
+  $("rewardsRows").querySelectorAll(".reward-delete").forEach(function(btn){btn.onclick=async function(){var rewardId=btn.dataset.deleteReward;if(!confirm("Supprimer définitivement ce cadeau de fidélité ? Cette action ne peut pas être annulée."))return;btn.disabled=true;btn.textContent="Suppression…";var gone=await db.from("loyalty_rewards").delete().eq("id",rewardId);if(gone.error){btn.disabled=false;btn.textContent="Supprimer";$("rewardsMsg").textContent="Cadeau non supprimé : "+gone.error.message;return;}$("rewardsMsg").textContent="Cadeau supprimé.";await loadRewards();await loadCustomers();};});
 }
 // =============================================
 // CATALOGUE DYNAMIQUE SUPABASE + ADMINISTRATION
 // =============================================
 function mapProductRow(row){
-  return {id:Number(row.legacy_id),dbId:row.id,n:row.name||"",g:row.gender||"Mixte",maison:row.brand||"",y:row.year||"",f:row.fragrance_family||"",t:row.top_notes||"",h:row.heart_notes||"",b:row.base_notes||"",img:row.image_url||"",col:row.color||"#8a6b54",st:row.accent_color||"#d9b36c",prices:row.prices||{"30":1000,"50":1500,"80":2000,"100":2500},is_active:row.is_active!==false};
+  return {id:Number(row.legacy_id),dbId:row.id,n:row.name||"",g:row.gender||"Mixte",maison:row.brand||"",y:row.year||"",f:row.fragrance_family||"",t:row.top_notes||"",h:row.heart_notes||"",b:row.base_notes||"",img:row.image_url||"",col:row.color||"#8a6b54",st:row.accent_color||"#d9b36c",prices:row.prices||{"30":1000,"50":1500,"80":2000,"100":2500},is_active:row.is_active!==false,is_out_of_stock:row.is_out_of_stock===true};
 }
 async function loadPublicProducts(){
   if(!db)return;
   var r=await db.from("products").select("*").eq("is_active",true).order("sort_order",{ascending:true});
-  if(r.error){console.warn("Catalogue Supabase indisponible, catalogue local conservé :",r.error.message);return;}
+  if(r.error){console.warn("Catalogue distant indisponible, catalogue local conservé :",r.error.message);return;}
   var rows=(r.data||[]).filter(function(row){return Number.isFinite(Number(row.legacy_id));});
   if(rows.length){P=rows.map(mapProductRow);P.sort(function(a,b){return a.id-b.id;});renderFilters();renderGrid();renderCart();}
 }
@@ -1500,138 +1507,21 @@ async function loadAdminProducts(){
   $("productsMsg").textContent=rows.length+" parfum(s) dans la base de données.";
   $("productsRows").innerHTML=rows.map(function(row){
     var p=mapProductRow(row),pr=p.prices||{};
-    return '<tr><td><img src="'+adminSafe(p.img)+'" alt="" style="width:48px;height:58px;object-fit:contain;border-radius:8px" onerror="this.style.opacity=.2"></td><td><b>'+adminSafe(p.n)+'</b><br><small>#'+p.id+'</small></td><td>'+adminSafe(p.maison)+'<br>'+adminSafe(p.g)+'</td><td>30 ml : '+adminMoney(pr["30"])+'<br>50 ml : '+adminMoney(pr["50"])+'<br>80 ml : '+adminMoney(pr["80"])+'<br>100 ml : '+adminMoney(pr["100"])+'</td><td><span class="admin-pill">'+(p.is_active?'Actif':'Désactivé')+'</span></td><td><button type="button" class="admin-action" data-edit-product="'+p.id+'">Modifier</button> <button type="button" class="admin-action" data-toggle-product="'+p.id+'" data-active="'+p.is_active+'">'+(p.is_active?'Désactiver':'Réactiver')+'</button></td></tr>';
+    return '<tr><td><img src="'+adminSafe(p.img)+'" alt="" style="width:48px;height:58px;object-fit:contain;border-radius:8px" onerror="this.style.opacity=.2"></td><td><b>'+adminSafe(productDisplayName(p))+'</b><br><small>#'+p.id+'</small></td><td>'+adminSafe(p.maison)+'<br>'+adminSafe(p.g)+'</td><td>30 ml : '+adminMoney(pr["30"])+'<br>50 ml : '+adminMoney(pr["50"])+'<br>80 ml : '+adminMoney(pr["80"])+'<br>100 ml : '+adminMoney(pr["100"])+'</td><td><span class="admin-pill">'+(p.is_active?'Actif':'Désactivé')+'</span></td><td><button type="button" class="admin-action" data-edit-product="'+p.id+'">Modifier</button> <button type="button" class="admin-action" data-toggle-product="'+p.id+'" data-active="'+p.is_active+'">'+(p.is_active?'Désactiver':'Réactiver')+'</button></td></tr>';
   }).join("")||'<tr><td colspan="6">Aucun parfum dans le catalogue.</td></tr>';
   $("productsRows").querySelectorAll("[data-edit-product]").forEach(function(btn){btn.onclick=function(){editProductForm(btn.dataset.editProduct);};});
-  $("productsRows").querySelectorAll("[data-toggle-product]").forEach(function(btn){btn.onclick=async function(){
-    btn.disabled=true;var active=btn.dataset.active==="true";
-    var u=await db.from("products").update({is_active:!active,updated_at:new Date().toISOString()}).eq("legacy_id",Number(btn.dataset.toggleProduct));
+  $("productsRows").querySelectorAll("[data-reactivate-product]").forEach(function(btn){btn.onclick=async function(){btn.disabled=true;var u=await db.from("products").update({is_active:true,updated_at:new Date().toISOString()}).eq("legacy_id",Number(btn.dataset.reactivateProduct));btn.disabled=false;if(u.error){$("productsMsg").textContent="Réactivation impossible : "+u.error.message;return;}await loadAdminProducts();await loadPublicProducts();};});
+  $("productsRows").querySelectorAll("[data-stock-product]").forEach(function(btn){btn.onclick=async function(){
+    btn.disabled=true;var out=btn.dataset.stock==="true";
+    var u=await db.from("products").update({is_out_of_stock:!out,updated_at:new Date().toISOString()}).eq("legacy_id",Number(btn.dataset.stockProduct));
     btn.disabled=false;if(u.error){$("productsMsg").textContent="Modification impossible : "+u.error.message;return;}
-    $("productsMsg").textContent=active?"Parfum désactivé.":"Parfum réactivé.";await loadAdminProducts();await loadPublicProducts();
+    $("productsMsg").textContent=out?"Parfum remis en stock.":"Rupture de stock signalée : le parfum reste visible mais ne peut plus être commandé.";await loadAdminProducts();await loadPublicProducts();
   };});
 }
 
-var NEW_PERFUME_BATCH = [
-  {name:"Coco Vanille", brand:"Mancera", multiplier:1, gender:"Mixte", year:"2016", family:"Floral gourmand", top:"noix de coco, pêche blanche", heart:"ylang-ylang, fleur de tiaré, jasmin égyptien", base:"notes boisées, vanille de Madagascar, musc blanc"},
-  {name:"Roses Vanille", brand:"Mancera", multiplier:1, gender:"Mixte", year:"2011", family:"Floral gourmand", top:"citron de Calabre", heart:"loukoum, rose turque", base:"cèdre, vanille, musc blanc"},
-  {name:"Black Vanilla", brand:"Mancera", multiplier:1, gender:"Mixte", year:"2017", family:"Floral gourmand", top:"bergamote, cassis, noix de coco, pêche blanche", heart:"rose bulgare, violette, jasmin", base:"vanille de Madagascar, musc blanc"},
-  {name:"Tobacco Vanille", brand:"Tom Ford", multiplier:2, gender:"Mixte", year:"2007", family:"Ambré épicé", top:"feuille de tabac, épices", heart:"tabac, vanille, cacao, fève tonka", base:"fruits secs, notes boisées"},
-  {name:"Ombre Leather", brand:"Tom Ford", multiplier:1, gender:"Mixte", year:"2018", family:"Cuiré boisé", top:"cardamome", heart:"cuir, jasmin sambac", base:"patchouli, ambre, mousse"},
-  {name:"Lost Cherry", brand:"Tom Ford", multiplier:2, gender:"Mixte", year:"2018", family:"Ambré fruité gourmand", top:"cerise noire, amande amère", heart:"cerise griotte, prune, rose turque, jasmin sambac", base:"fève tonka, vanille, baume du Pérou, bois de santal, vétiver, cèdre"},
-  {name:"Bois Pacifique", brand:"Tom Ford", multiplier:1, gender:"Mixte", year:"2024", family:"Boisé épicé", top:"cardamome, curcuma", heart:"iris, bois de santal", base:"bois de chêne, akigalawood, oliban"},
-  {name:"Black Orchid", brand:"Tom Ford", multiplier:1, gender:"Femme", year:"2006", family:"Floral ambré", top:"truffe, gardénia, ylang-ylang, bergamote, cassis", heart:"orchidée noire, lotus, notes fruitées", base:"patchouli, encens, vétiver, bois de santal, vanille, chocolat, ambre"},
-  {name:"L'Immensité", brand:"Louis Vuitton", multiplier:3, gender:"Homme", year:"2018", family:"Boisé aromatique", top:"pamplemousse, gingembre", heart:"notes aquatiques, sauge, romarin, géranium", base:"ambre, labdanum, ambrox"},
-  {name:"Imagination", brand:"Louis Vuitton", multiplier:2, gender:"Homme", year:"2021", family:"Aromatique ambré", top:"cédrat, bergamote, orange", heart:"néroli, gingembre, cannelle", base:"thé noir, ambrox, bois de gaïac, oliban"},
-  {name:"Imagination", brand:"Louis Vuitton", multiplier:4, gender:"Homme", year:"2021", family:"Aromatique ambré", top:"cédrat, bergamote, orange", heart:"néroli, gingembre, cannelle", base:"thé noir, ambrox, bois de gaïac, oliban"},
-  {name:"Ombre Nomade", brand:"Louis Vuitton", multiplier:3, gender:"Mixte", year:"2018", family:"Boisé ambré", top:"framboise, safran", heart:"rose, oud, encens", base:"benjoin, bois ambré, bouleau, géranium"},
-  {name:"Pacific Chill", brand:"Louis Vuitton", multiplier:2, gender:"Mixte", year:"2023", family:"Aromatique fruité", top:"cédrat, orange, menthe, cassis, coriandre", heart:"graines de carotte, abricot, basilic, rose de mai", base:"dattes, figue, ambrette"},
-  {name:"Fleur du Désert", brand:"Louis Vuitton", multiplier:2, gender:"Mixte", year:"2022", family:"Floral ambré", top:"miel, cannelle", heart:"rose, jasmin, fleur d’oranger", base:"oud, ambroxan, ambrette"},
-  {name:"Symphony", brand:"Louis Vuitton", multiplier:2, gender:"Mixte", year:"2021", family:"Hespéridé", top:"pamplemousse, bergamote", heart:"notes hespéridées", base:"accords frais et lumineux"},
-  {name:"City of Stars", brand:"Louis Vuitton", multiplier:3, gender:"Femme", year:"2022", family:"Hespéridé floral", top:"citron vert, orange sanguine, citron", heart:"fleur de tiaré, notes florales solaires", base:"musc"},
-  {name:"Étoile Filante", brand:"Louis Vuitton", multiplier:2, gender:"Femme", year:"2021", family:"Floral fruité", top:"abricot, notes fruitées", heart:"magnolia, jasmin", base:"musc blanc"},
-  {name:"Delina", brand:"Parfums de Marly", multiplier:1, gender:"Femme", year:"2017", family:"Floral fruité", top:"rhubarbe, litchi, bergamote, noix de muscade", heart:"rose turque, pivoine, musc, pétalia, vanille", base:"cashmeran, encens, cèdre, vétiver"},
-  {name:"Pegasus", brand:"Parfums de Marly", multiplier:2, gender:"Homme", year:"2011", family:"Ambré fougère", top:"bergamote, héliotrope, cumin", heart:"amande amère, lavande, jasmin", base:"vanille, bois de santal, ambre"},
-  {name:"Althaïr", brand:"Parfums de Marly", multiplier:2, gender:"Homme", year:"2023", family:"Ambré vanillé", top:"cannelle, cardamome, fleur d’oranger, bergamote", heart:"vanille bourbon, élémi", base:"praline, musc, ambrox, bois de gaïac"},
-  {name:"Layton", brand:"Parfums de Marly", multiplier:3, gender:"Homme", year:"2016", family:"Boisé aromatique", top:"pomme, lavande, bergamote, mandarine", heart:"violette, géranium, jasmin", base:"vanille, cardamome, bois de santal, poivre, bois de gaïac, patchouli"},
-  {name:"Valaya", brand:"Parfums de Marly", multiplier:2, gender:"Femme", year:"2023", family:"Floral musqué boisé", top:"aldéhydes, pêche blanche, bergamote", heart:"fleur d’oranger, muguet, vétiver", base:"musc, ambrox, vanille, akigalawood"},
-  {name:"Erba Gold", brand:"Xerjoff", multiplier:3, gender:"Mixte", year:"2022", family:"Fruité frais", top:"citron d’Amalfi, orange du Brésil, bergamote de Calabre, gingembre", heart:"clou de girofle, pomme verte, cardamome, melon, poire", base:"ambre, vanille de Madagascar, musc, notes boisées"},
-  {name:"Naxos", brand:"Xerjoff", multiplier:2, gender:"Mixte", year:"2015", family:"Ambré gourmand", top:"citron, bergamote, lavande", heart:"miel, cannelle, jasmin, cashmeran", base:"tabac, fève tonka, vanille"},
-  {name:"1888", brand:"Casamorati (Xerjoff)", multiplier:2, gender:"Mixte", year:"2013", family:"Floral épicé ambré", top:"coriandre, clou de girofle, poivre vert, safran", heart:"rose, néroli, ylang-ylang", base:"ambre, bois de santal de Mysore, patchouli, bouleau"},
-  {name:"Hundred Silent Ways", brand:"Nishane", multiplier:2, gender:"Mixte", year:"2016", family:"Floral gourmand boisé", top:"mandarine, pêche, tubéreuse", heart:"gardénia, jasmin, iris", base:"bois de santal, vanille, vétiver"},
-  {name:"Hacivat", brand:"Nishane", multiplier:2, gender:"Mixte", year:"2017", family:"Chypré hespéridé boisé", top:"bergamote, pamplemousse, ananas", heart:"bois de cèdre, jasmin, patchouli", base:"clearwood, mousse de chêne, bois sec"},
-  {name:"Ruby Kajal", brand:"Kajal", multiplier:2, gender:"Mixte", year:"2025", family:"Ambré vanillé gourmand", top:"cerise, fruits rouges, ananas, noix de coco, amande", heart:"crème fouettée, sucre brun, glace", base:"vanille, musc, fève tonka, ambre, benjoin"},
-  {name:"Almaz Kajal", brand:"Kajal", multiplier:3, gender:"Mixte", year:"2022", family:"Floral fruité", top:"cassis, citron d’Amalfi, mandarine, bergamote", heart:"framboise, héliotrope, rose turque, iris", base:"musc, notes boisées, vanille, ambre, sucre brun"},
-  {name:"Lamar Kajal", brand:"Kajal", multiplier:3, gender:"Mixte", year:"2020", family:"Floral oriental fruité", top:"ananas, pomme, orange, fruits rouges, bergamote, cardamome, coriandre", heart:"rose bulgare, rose turque, magnolia, jasmin sambac, safran", base:"ambroxan, musc, caramel, vanille, cèdre, mousse"},
-  {name:"Blue Talisman", brand:"Ex Nihilo", multiplier:3, gender:"Mixte", year:"2023", family:"Boisé ambré fruité", top:"poire, bergamote, mandarine, gingembre", heart:"fleur d’oranger, georgywood", base:"musc, ambrofix, akigalawood, cèdre"},
-  {name:"Fleur Narcotique", brand:"Ex Nihilo", multiplier:5, gender:"Mixte", year:"2014", family:"Floral fruité", top:"bergamote, litchi, pêche", heart:"pivoine, fleur d’oranger, jasmin", base:"bois transparents, musc, mousse"},
-  {name:"Oud Maracujá", brand:"Maison Crivelli", multiplier:3, gender:"Mixte", year:"2023", family:"Boisé fruité exotique", top:"fruit de la passion, safran", heart:"rose turque, accord cuiré", base:"oud, benjoin, ciste, patchouli, vanille, akigalawood"},
-  {name:"Oud Cadenza", brand:"Maison Crivelli", multiplier:4, gender:"Mixte", year:"2024", family:"Boisé gourmand", top:"cardamome, cannelle, safran, accord sucre de canne", heart:"dattes confites, davana, cacao", base:"oud, vanille, patchouli, fève tonka, myrrhe"},
-  {name:"Vanilla Powder", brand:"Matière Première", multiplier:2, gender:"Mixte", year:"2023", family:"Boisé vanillé poudré", top:"poudre de noix de coco, héliotrope", heart:"vanille de Madagascar", base:"palo santo, muscs blancs"},
-  {name:"Megamare", brand:"Orto Parisi", multiplier:8, gender:"Mixte", year:"2019", family:"Marin boisé", top:"notes marines, bergamote", heart:"algues, notes minérales", base:"ambre gris, musc, bois"},
-  {name:"Erba Pura", brand:"Xerjoff", multiplier:1, gender:"Mixte", year:"2013", family:"Fruité ambré", top:"citron, bergamote de Calabre, orange de Sicile", heart:"fruits méditerranéens", base:"ambre, vanille de Madagascar, musc blanc"},
-  {name:"Vibrato", brand:"Sospiro", multiplier:1, gender:"Mixte", year:"2022", family:"Hespéridé aromatique boisé", top:"pamplemousse, bergamote, mandarine, gingembre, romarin", heart:"magnolia, rose de Damas, bois blond", base:"vétiver, patchouli, santal indien, musc, ambre, fève tonka"},
-  {name:"Accento", brand:"Sospiro", multiplier:1, gender:"Mixte", year:"2011", family:"Boisé floral oriental", top:"ananas, jacinthe", heart:"poivre rose, jasmin, iris", base:"musc, ambre, vétiver, patchouli, vanille"},
-  {name:"Eros", brand:"Versace", multiplier:1, gender:"Homme", year:"2012", family:"Fougère aromatique", top:"menthe, pomme verte, citron", heart:"fève tonka, ambroxan, géranium", base:"vanille, vétiver, mousse de chêne, cèdre"},
-  {name:"Dylan Blue", brand:"Versace", multiplier:1, gender:"Homme", year:"2016", family:"Aromatique aquatique", top:"bergamote, pamplemousse, feuille de figuier", heart:"feuille de violette, papyrus, patchouli, poivre noir", base:"encens, musc, fève tonka, safran, ambrox"},
-  {name:"Crystal Noir", brand:"Versace", multiplier:1, gender:"Femme", year:"2004", family:"Ambré floral épicé", top:"poivre, cardamome, gingembre", heart:"gardénia, pivoine, fleur d’oranger, noix de coco", base:"bois de santal, musc, ambre"},
-  {name:"Bright Crystal", brand:"Versace", multiplier:1, gender:"Femme", year:"2006", family:"Floral fruité", top:"yuzu, grenade, accord glacé", heart:"pivoine, magnolia, lotus", base:"musc, acajou, ambre"},
-  {name:"Cherry in the Air", brand:"Escada", multiplier:1, gender:"Femme", year:"2013", family:"Fruité gourmand", top:"cerise noire, mandarine", heart:"guimauve, gardénia, noix de coco", base:"vanille, bois de santal, musc"},
-  {name:"Moon Sparkle", brand:"Escada", multiplier:1, gender:"Femme", year:"2007", family:"Floral fruité", top:"fraise, fruits rouges, agrumes", heart:"pois de senteur, jasmin, rose", base:"musc, vanille, bois"},
-  {name:"Bali Paradise", brand:"Escada", multiplier:1, gender:"Femme", year:"2024", family:"Floral fruité tropical", top:"pitaya", heart:"strelitzia", base:"bois de santal"},
-  {name:"Candy Love", brand:"Escada", multiplier:1, gender:"Femme", year:"2020", family:"Fruité gourmand", top:"pomme, orange, citron", heart:"rose, crème fouettée, vanille", base:"musc, fève tonka, bois"},
-  {name:"Miami Blossom", brand:"Escada", multiplier:1, gender:"Femme", year:"2019", family:"Floral fruité", top:"ananas, orange, mandarine", heart:"fleur de tiaré, jasmin, notes tropicales", base:"bois de santal, musc"},
-  {name:"Poudrée", brand:"Narciso Rodriguez", multiplier:1, gender:"Femme", year:"2016", family:"Floral poudré musqué", top:"jasmin blanc, rose bulgare", heart:"musc", base:"vétiver, cèdre noir, cèdre blanc"},
-  {name:"For Her", brand:"Narciso Rodriguez", multiplier:1, gender:"Femme", year:"2003", family:"Chypré floral musqué", top:"fleur d’oranger, osmanthus", heart:"musc", base:"ambre, vétiver, vanille, patchouli"},
-  {name:"Musc Nude", brand:"Narciso Rodriguez", multiplier:1, gender:"Femme", year:"2024", family:"Chypré floral musqué", top:"poivre rose, bouquet floral blanc, jasmin blanc", heart:"rose de Damas, musc", base:"bois doux, patchouli d’Indonésie, fève tonka"},
-  {name:"Angel Fantasm", brand:"Mugler", multiplier:1, gender:"Femme", year:"2024", family:"Ambré fruité gourmand", top:"ananas, bergamote", heart:"noix de coco, fleur de tiaré", base:"patchouli, vanille bourbon, ambre"},
-  {name:"Angel Elixir", brand:"Mugler", multiplier:1, gender:"Femme", year:"2023", family:"Ambré floral boisé", top:"poivre rose, notes vertes", heart:"jasmin, ylang-ylang, fleur d’oranger", base:"vanille bourbon, bois de santal, ambre"},
-  {name:"Mademoiselle Rochas", brand:"Rochas", multiplier:1, gender:"Femme", year:"2017", family:"Floral fruité", top:"groseille, feuilles de lierre, pomme d’amour", heart:"rose, jasmin, violette", base:"bois de santal, ambre gris, musc"},
-  {name:"Mademoiselle Rochas Couture", brand:"Rochas", multiplier:1, gender:"Femme", year:"2019", family:"Boisé floral", top:"bergamote, poire, poivre rose", heart:"fleur d’oranger, héliotrope, muguet", base:"bois de santal, musc, fève tonka"},
-  {name:"Black Amber", brand:"Zara", multiplier:1, gender:"Femme", year:"2016", family:"Ambré vanillé", top:"mandarine, fruits", heart:"vanille, ambre", base:"bois, musc"},
-  {name:"Nude Bouquet", brand:"Zara", multiplier:1, gender:"Femme", year:"2017", family:"Floral fruité", top:"bergamote, notes fruitées", heart:"bouquet floral", base:"vanille, musc, bois"},
-  {name:"Wonder Rose", brand:"Zara", multiplier:1, gender:"Femme", year:"2016", family:"Floral fruité", top:"pamplemousse, fruits rouges", heart:"rose, notes florales", base:"vanille, musc, bois"},
-  {name:"Gardenia", brand:"Zara", multiplier:1, gender:"Femme", year:"2016", family:"Floral gourmand", top:"fleur d’oranger, notes fruitées", heart:"gardénia, jasmin", base:"vanille, musc, bois"},
-  {name:"Fruity", brand:"Zara", multiplier:1, gender:"Femme", year:"", family:"Floral fruité", top:"pamplemousse, rose, mandarine, cassis", heart:"muguet, jasmin, notes vertes", base:"vanille, bois de santal, ambre, musc"},
-  {name:"Orchid", brand:"Zara", multiplier:1, gender:"Femme", year:"2016", family:"Floral", top:"orchidée, notes fruitées", heart:"notes florales", base:"vanille, musc"},
-  {name:"Vendetta Uomo", brand:"Valentino", multiplier:1, gender:"Homme", year:"2026", family:"Boisé épicé gourmand", top:"gingembre du Pérou", heart:"accord de liqueur de cannelle", base:"patchouli, bois charnels"},
-  {name:"Vendetta Donna", brand:"Valentino", multiplier:1, gender:"Femme", year:"2026", family:"Floral gourmand boisé", top:"nectar d’orange sanguine", heart:"tubéreuse Osmobloom", base:"bois de santal"},
-  {name:"Born in Roma Uomo Extradose", brand:"Valentino", multiplier:1, gender:"Homme", year:"2025", family:"Fougère boisé ambré", top:"notes épicées, gingembre", heart:"lavande sauvage, lavandin", base:"vétiver, notes boisées, bois de gaïac"},
-  {name:"Born in Roma Donna Extradose", brand:"Valentino", multiplier:1, gender:"Femme", year:"2025", family:"Floral ambré gourmand", top:"cassis", heart:"accord de rhum", base:"vanille de Madagascar"},
-  {name:"Valentino Classique", brand:"Valentino", multiplier:1, gender:"Femme", year:"1981", family:"Floral", top:"mandarine, bergamote, fleur d’oranger", heart:"œillet, jacinthe, melon, pêche, violette, muguet, jasmin, ylang-ylang", base:"iris, bois de santal, mousse, vétiver, ambre"},
-  {name:"Valentino Donna", brand:"Valentino", multiplier:1, gender:"Femme", year:"2015", family:"Floral chypré ambré", top:"bergamote, pamplemousse", heart:"iris, rose de Bulgarie, praline, mahonia", base:"cuir, vanille, patchouli"},
-  {name:"Valentino Uomo", brand:"Valentino", multiplier:1, gender:"Homme", year:"2014", family:"Boisé gourmand cuiré", top:"bergamote, myrte", heart:"noisette, chocolat, café torréfié", base:"cuir, cèdre"},
-  {name:"Baccarat Rouge 540", brand:"Maison Francis Kurkdjian", multiplier:1, gender:"Mixte", year:"2015", family:"Boisé ambré floral", top:"safran, jasmin", heart:"bois ambré, ambre gris, hedione", base:"résine de sapin, cèdre, sucre, ambroxan, mousse de chêne"},
-  {name:"Grand Soir", brand:"Maison Francis Kurkdjian", multiplier:1, gender:"Mixte", year:"2016", family:"Ambré boisé", top:"labdanum, orange", heart:"lavande, benjoin du Siam", base:"ambre, vanille, fève tonka, musc, cèdre"}
-];
-async function importNewPerfumeBatch(){
-  if(!db){$("productsMsg").textContent="Connexion Supabase indisponible.";return;}
-  var btn=$("importNewPerfumes");btn.disabled=true;btn.textContent="Importation…";
-  $("productsMsg").textContent="Vérification des parfums déjà présents…";
-  try{
-    var existing=await db.from("products").select("legacy_id,name,brand,prices");
-    if(existing.error)throw existing.error;
-    var rows=existing.data||[];
-    var norm=function(v){return String(v||"").trim().toLocaleLowerCase("fr");};
-    var priceForMultiplier=function(m){return {"30":1000*m,"50":1500*m,"80":2000*m,"100":2500*m};};
-    var pending=NEW_PERFUME_BATCH.filter(function(p){
-      var target=priceForMultiplier(p.multiplier);
-      return !rows.some(function(r){
-        var rp=r.prices||{};
-        return norm(r.name)===norm(p.name)&&norm(r.brand)===norm(p.brand)&&
-          Number(rp["30"])===target["30"]&&Number(rp["50"])===target["50"]&&
-          Number(rp["80"])===target["80"]&&Number(rp["100"])===target["100"];
-      });
-    });
-    if(!pending.length){
-      $("productsMsg").textContent="Aucun ajout nécessaire : les 70 références et leurs tarifs sont déjà présents.";
-      return;
-    }
-    var maxId=rows.reduce(function(max,r){return Math.max(max,Number(r.legacy_id)||0);},0);
-    var now=new Date().toISOString();
-    var payload=pending.map(function(p,i){
-      var m=p.multiplier;
-      return {
-        legacy_id:maxId+i+1,sort_order:maxId+i+1,name:p.name,brand:p.brand,gender:p.gender||"Mixte",
-        year:p.year||"",fragrance_family:p.family||"",top_notes:p.top||"",heart_notes:p.heart||"",base_notes:p.base||"",
-        image_url:"",color:"#8a6b54",accent_color:"#d9b36c",
-        prices:priceForMultiplier(m),updated_at:now,is_active:true
-      };
-    });
-    var ins=await db.from("products").insert(payload);
-    if(ins.error)throw ins.error;
-    $("productsMsg").textContent=pending.length+" parfum(s) ajouté(s) à Supabase avec leurs genres et fiches olfactives. Les photos restent à compléter.";
-    await loadAdminProducts();await loadPublicProducts();
-  }catch(err){
-    $("productsMsg").textContent="Import impossible : "+(err.message||String(err));
-  }finally{
-    btn.disabled=false;btn.textContent="Importer les 70 nouveaux parfums";
-  }
-}
-$("importNewPerfumes").onclick=importNewPerfumeBatch;
-
 $("cancelProductEdit").onclick=resetProductForm;
 $("productForm").addEventListener("submit",async function(e){
-  e.preventDefault();if(!db){$("productsMsg").textContent="Connexion Supabase indisponible.";return;}
+  e.preventDefault();if(!db){$("productsMsg").textContent="Service de gestion momentanément indisponible.";return;}
   var name=$("productName").value.trim();if(!name){$("productsMsg").textContent="Le nom du parfum est obligatoire.";return;}
   var imageUrl=$("productImageUrl").value.trim();var file=$("productImageFile").files[0];var legacyId=$("productLegacyId").value?Number($("productLegacyId").value):null;
   var save=$("saveProduct");save.disabled=true;save.textContent="Enregistrement…";$("productsMsg").textContent="";
