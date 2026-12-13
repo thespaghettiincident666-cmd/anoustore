@@ -136,6 +136,10 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:42px 5vw calc
 /* Écrin personnalisé : chaque parfum reprend subtilement sa couleur et son accent. */
 .pic{height:245px;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 34%,color-mix(in srgb,var(--perfume-accent,#d9b36c) 20%,#fffaf0) 0%,color-mix(in srgb,var(--perfume-color,#8a6b54) 13%,#f2e7d5) 62%,color-mix(in srgb,var(--perfume-color,#8a6b54) 22%,#e6d6bf) 100%);border:1px solid color-mix(in srgb,var(--perfume-accent,#d9b36c) 48%,transparent);border-radius:15px;padding:14px;overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 8px 24px rgba(0,0,0,.14)}
 .pic img{display:block;width:84%;height:84%;max-width:84%;max-height:84%;object-fit:contain;object-position:center center;transition:transform .35s ease,filter .35s ease;filter:drop-shadow(0 10px 12px rgba(35,22,18,.22)) saturate(1.06) contrast(1.035);mix-blend-mode:multiply}
+.no-image{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;color:color-mix(in srgb,var(--perfume-color,#8a6b54) 75%,#34251d);padding:12px}
+.no-image span{font-size:10px;letter-spacing:.28em;border-bottom:1px solid var(--perfume-accent,#d9b36c);padding-bottom:7px}
+.no-image b{font:500 clamp(20px,3vw,28px) "Cormorant Garamond",Georgia,serif;max-width:100%;overflow-wrap:anywhere}
+.modal-product-photo .no-image{min-height:100%;}
 .card:hover .pic{border-color:var(--gold);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 10px 30px rgba(0,0,0,.2),0 0 18px rgba(217,179,108,.12)}
 .card:hover .pic img{transform:scale(1.02);filter:drop-shadow(0 13px 15px rgba(35,22,18,.26)) saturate(1.1) contrast(1.05)}
 .card h3{font-size:23px;line-height:1.2;margin-top:15px}
@@ -727,6 +731,7 @@ html,body,header,section,article,footer,main,nav,.product-card,.card,.modal,.pan
     </div>
     <div class="admin-box admin-tab-panel" id="adminTabCatalog">
       <div class="admin-top"><div><h3>Gestion du catalogue</h3><p class="admin-muted">Ajoute, modifie ou désactive tes parfums. Les changements sont enregistrés dans Supabase.</p></div><button type="button" class="admin-action" id="refreshProducts">Actualiser</button></div>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0"><button type="button" class="admin-action" id="importNewPerfumes">Importer les 70 nouveaux parfums</button><span class="admin-muted">Import sécurisé : les références déjà présentes avec les mêmes prix seront ignorées.</span></div>
       <p id="productsMsg" class="admin-error" aria-live="polite"></p>
       <form id="productForm" class="product-admin-form">
         <input type="hidden" id="productLegacyId">
@@ -925,7 +930,77 @@ var P = [
  {id:113,n:"Oxygène",g:"Femme",maison:"Lanvin",y:2000,f:"Floral aquatique",t:"poivre blanc, bergamote",h:"lait, gardénia, rose",b:"musc, iris, santal blanc",img:"https://scentbar.com.au/cdn/shop/files/lanvin-oxygene-eau-de-toilette-100ml-bottle.jpg?v=1782511418&width=3840",col:"#8dcbd8",st:"#e8f7fa"},
  {id:114,n:"Senteur Savonnette",g:"Mixte",maison:"Fresh & Clean",y:"Collection",f:"Propre & savonneux",t:"accord savon frais",h:"accord propre et doux",b:"musc propre",img:"https://www.optionsltd.co.uk/file/1014-MicrosoftTeams-image%20%289%29.png",col:"#e8e4d9",st:"#8b806f"},
  {id:115,n:"Senteur Dove",g:"Mixte",maison:"Fresh & Clean",y:"Collection",f:"Doux & crémeux",t:"accord frais",h:"accord crémeux et poudré",b:"musc doux",img:"https://cdn11.bigcommerce.com/s-d75m9rit2s/images/stencil/1280x1280/products/16869/906696/13234061475870.jpg_response-content-disposition_inline_filename_UNIL-8720182255686-4__00809.1724040020.jpg?c=1",col:"#dfe9f2",st:"#54718d"},
- {id:116,n:"Senteur Palmolive",g:"Mixte",maison:"Fresh & Clean",y:"Collection",f:"Frais & propre",t:"accord frais",h:"accord savonneux",b:"musc léger",img:"https://products.dm-static.com/images/f_auto%2Cq_auto%2Cc_fit%2Ch_1200%2Cw_1200/v1747532939/assets/pas/images/4db894ea-e827-4fae-ab6c-3823eae3ef5d/palmolive-gel-de-dus-orchid-milk",col:"#dce9d1",st:"#577d48"}
+ {id:116,n:"Senteur Palmolive",g:"Mixte",maison:"Fresh & Clean",y:"Collection",f:"Frais & propre",t:"accord frais",h:"accord savonneux",b:"musc léger",img:"https://products.dm-static.com/images/f_auto%2Cq_auto%2Cc_fit%2Ch_1200%2Cw_1200/v1747532939/assets/pas/images/4db894ea-e827-4fae-ab6c-3823eae3ef5d/palmolive-gel-de-dus-orchid-milk",col:"#dce9d1",st:"#577d48"},
+ {id:117,n:"Coco Vanille",g:"Mixte",maison:"Mancera",y:"2016",f:"Floral gourmand",t:"noix de coco, pêche blanche",h:"ylang-ylang, fleur de tiaré, jasmin égyptien",b:"notes boisées, vanille de Madagascar, musc blanc",img:"",col:"#8a6b54",st:"#d9b36c",prices:{"30": 1000, "50": 1500, "80": 2000, "100": 2500}},
+ {id:118,n:"Roses Vanille",g:"Mixte",maison:"Mancera",y:"2011",f:"Floral gourmand",t:"citron de Calabre",h:"loukoum, rose turque",b:"cèdre, vanille, musc blanc",img:"",col:"#8a6b54",st:"#d9b36c",prices:{"30": 1000, "50": 1500, "80": 2000, "100": 2500}},
+ {id:119,n:"Black Vanilla",g:"Mixte",maison:"Mancera",y:"2017",f:"Floral gourmand",t:"bergamote, cassis, noix de coco, pêche blanche",h:"rose bulgare, violette, jasmin",b:"vanille de Madagascar, musc blanc",img:"",col:"#8a6b54",st:"#d9b36c",prices:{"30": 1000, "50": 1500, "80": 2000, "100": 2500}},
+ {id:120,n:"Tobacco Vanille",g:"Mixte",maison:"Tom Ford",y:"2007",f:"Ambré épicé",t:"feuille de tabac, épices",h:"tabac, vanille, cacao, fève tonka",b:"fruits secs, notes boisées",img:"",col:"#8a6b54",st:"#d9b36c",prices:{"30": 2000, "50": 3000, "80": 4000, "100": 5000}},
+ {id:121,n:"Ombre Leather",g:"Mixte",maison:"Tom Ford",y:"2018",f:"Cuiré boisé",t:"cardamome",h:"cuir, jasmin sambac",b:"patchouli, ambre, mousse",img:"",col:"#8a6b54",st:"#d9b36c",prices:{"30": 1000, "50": 1500, "80": 2000, "100": 2500}},
+ {id:122,n:"Lost Cherry",g:"Mixte",maison:"Tom Ford",y:"2018",f:"Ambré fruité gourmand",t:"cerise noire, amande amère",h:"cerise griotte, prune, rose turque, jasmin sambac",b:"fève tonka, vanille, baume du Pérou, bois de santal, vétiver, cèdre",img:"",col:"#8a6b54",st:"#d9b36c",prices:{"30": 2000, "50": 3000, "80": 4000, "100": 5000}},
+ {id:123,n:"Bois Pacifique",g:"Mixte",maison:"Tom Ford",y:"2024",f:"Boisé épicé",t:"cardamome, curcuma",h:"iris, bois de santal",b:"bois de chêne, akigalawood, oliban",img:"",col:"#8a6b54",st:"#d9b36c",prices:{"30": 1000, "50": 1500, "80": 2000, "100": 2500}},
+ {id:124,n:"Black Orchid",g:"Femme",maison:"Tom Ford",y:"2006",f:"Floral ambré",t:"truffe, gardénia, ylang-ylang, bergamote, cassis",h:"orchidée noire, lotus, notes fruitées",b:"patchouli, encens, vétiver, bois de santal, vanille, chocolat, ambre",img:"",col:"#8a6b54",st:"#d9b36c",prices:{"30": 1000, "50": 1500, "80": 2000, "100": 2500}},
+ {id:125,n:"L'Immensité",g:"Homme",maison:"Louis Vuitton",y:"2018",f:"Boisé aromatique",t:"pamplemousse, gingembre",h:"notes aquatiques, sauge, romarin, géranium",b:"ambre, labdanum, ambrox",img:"",col:"#8a6b54",st:"#d9b36c",prices:{"30": 3000, "50": 4500, "80": 6000, "100": 7500}},
+ {id:126,n:"Imagination",g:"Homme",maison:"Louis Vuitton",y:"2021",f:"Aromatique ambré",t:"cédrat, bergamote, orange",h:"néroli, gingembre, cannelle",b:"thé noir, ambrox, bois de gaïac, oliban",img:"",col:"#8a6b54",st:"#d9b36c",prices:{"30": 2000, "50": 3000, "80": 4000, "100": 5000}},
+ {id:127,n:"Imagination",g:"Homme",maison:"Louis Vuitton",y:"2021",f:"Aromatique ambré",t:"cédrat, bergamote, orange",h:"néroli, gingembre, cannelle",b:"thé noir, ambrox, bois de gaïac, oliban",img:"",col:"#8a6b54",st:"#d9b36c",prices:{"30": 4000, "50": 6000, "80": 8000, "100": 10000}},
+ {id:128,n:"Ombre Nomade",g:"Mixte",maison:"Louis Vuitton",y:"2018",f:"Boisé ambré",t:"framboise, safran",h:"rose, oud, encens",b:"benjoin, bois ambré, bouleau, géranium",img:"",col:"#8a6b54",st:"#d9b36c",prices:{"30": 3000, "50": 4500, "80": 6000, "100": 7500}},
+ {id:129,n:"Pacific Chill",g:"Mixte",maison:"Louis Vuitton",y:"2023",f:"Aromatique fruité",t:"cédrat, orange, menthe, cassis, coriandre",h:"graines de carotte, abricot, basilic, rose de mai",b:"dattes, figue, ambrette",img:"",col:"#8a6b54",st:"#d9b36c",prices:{"30": 2000, "50": 3000, "80": 4000, "100": 5000}},
+ {id:130,n:"Fleur du Désert",g:"Mixte",maison:"Louis Vuitton",y:"2022",f:"Floral ambré",t:"miel, cannelle",h:"rose, jasmin, fleur d’oranger",b:"oud, ambroxan, ambrette",img:"",col:"#8a6b54",st:"#d9b36c",prices:{"30": 2000, "50": 3000, "80": 4000, "100": 5000}},
+ {id:131,n:"Symphony",g:"Mixte",maison:"Louis Vuitton",y:"2021",f:"Hespéridé",t:"pamplemousse, bergamote",h:"notes hespéridées",b:"accords frais et lumineux",img:"",col:"#8a6b54",st:"#d9b36c",prices:{"30": 2000, "50": 3000, "80": 4000, "100": 5000}},
+ {id:132,n:"City of Stars",g:"Femme",maison:"Louis Vuitton",y:"2022",f:"Hespéridé floral",t:"citron vert, orange sanguine, citron",h:"fleur de tiaré, notes florales solaires",b:"musc",img:"",col:"#8a6b54",st:"#d9b36c",prices:{"30": 3000, "50": 4500, "80": 6000, "100": 7500}},
+ {id:133,n:"Étoile Filante",g:"Femme",maison:"Louis Vuitton",y:"2021",f:"Floral fruité",t:"abricot, notes fruitées",h:"magnolia, jasmin",b:"musc blanc",img:"",col:"#8a6b54",st:"#d9b36c",prices:{"30": 2000, "50": 3000, "80": 4000, "100": 5000}},
+ {id:134,n:"Delina",g:"Femme",maison:"Parfums de Marly",y:"2017",f:"Floral fruité",t:"rhubarbe, litchi, bergamote, noix de muscade",h:"rose turque, pivoine, musc, pétalia, vanille",b:"cashmeran, encens, cèdre, vétiver",img:"",col:"#8a6b54",st:"#d9b36c",prices:{"30": 1000, "50": 1500, "80": 2000, "100": 2500}},
+ {id:135,n:"Pegasus",g:"Homme",maison:"Parfums de Marly",y:"2011",f:"Ambré fougère",t:"bergamote, héliotrope, cumin",h:"amande amère, lavande, jasmin",b:"vanille, bois de santal, ambre",img:"",col:"#8a6b54",st:"#d9b36c",prices:{"30": 2000, "50": 3000, "80": 4000, "100": 5000}},
+ {id:136,n:"Althaïr",g:"Homme",maison:"Parfums de Marly",y:"2023",f:"Ambré vanillé",t:"cannelle, cardamome, fleur d’oranger, bergamote",h:"vanille bourbon, élémi",b:"praline, musc, ambrox, bois de gaïac",img:"",col:"#8a6b54",st:"#d9b36c",prices:{"30": 2000, "50": 3000, "80": 4000, "100": 5000}},
+ {id:137,n:"Layton",g:"Homme",maison:"Parfums de Marly",y:"2016",f:"Boisé aromatique",t:"pomme, lavande, bergamote, mandarine",h:"violette, géranium, jasmin",b:"vanille, cardamome, bois de santal, poivre, bois de gaïac, patchouli",img:"",col:"#8a6b54",st:"#d9b36c",prices:{"30": 3000, "50": 4500, "80": 6000, "100": 7500}},
+ {id:138,n:"Valaya",g:"Femme",maison:"Parfums de Marly",y:"2023",f:"Floral musqué boisé",t:"aldéhydes, pêche blanche, bergamote",h:"fleur d’oranger, muguet, vétiver",b:"musc, ambrox, vanille, akigalawood",img:"",col:"#8a6b54",st:"#d9b36c",prices:{"30": 2000, "50": 3000, "80": 4000, "100": 5000}},
+ {id:139,n:"Erba Gold",g:"Mixte",maison:"Xerjoff",y:"2022",f:"Fruité frais",t:"citron d’Amalfi, orange du Brésil, bergamote de Calabre, gingembre",h:"clou de girofle, pomme verte, cardamome, melon, poire",b:"ambre, vanille de Madagascar, musc, notes boisées",img:"",col:"#8a6b54",st:"#d9b36c",prices:{"30": 3000, "50": 4500, "80": 6000, "100": 7500}},
+ {id:140,n:"Naxos",g:"Mixte",maison:"Xerjoff",y:"2015",f:"Ambré gourmand",t:"citron, bergamote, lavande",h:"miel, cannelle, jasmin, cashmeran",b:"tabac, fève tonka, vanille",img:"",col:"#8a6b54",st:"#d9b36c",prices:{"30": 2000, "50": 3000, "80": 4000, "100": 5000}},
+ {id:141,n:"1888",g:"Mixte",maison:"Casamorati (Xerjoff)",y:"2013",f:"Floral épicé ambré",t:"coriandre, clou de girofle, poivre vert, safran",h:"rose, néroli, ylang-ylang",b:"ambre, bois de santal de Mysore, patchouli, bouleau",img:"",col:"#8a6b54",st:"#d9b36c",prices:{"30": 2000, "50": 3000, "80": 4000, "100": 5000}},
+ {id:142,n:"Hundred Silent Ways",g:"Mixte",maison:"Nishane",y:"2016",f:"Floral gourmand boisé",t:"mandarine, pêche, tubéreuse",h:"gardénia, jasmin, iris",b:"bois de santal, vanille, vétiver",img:"",col:"#8a6b54",st:"#d9b36c",prices:{"30": 2000, "50": 3000, "80": 4000, "100": 5000}},
+ {id:143,n:"Hacivat",g:"Mixte",maison:"Nishane",y:"2017",f:"Chypré hespéridé boisé",t:"bergamote, pamplemousse, ananas",h:"bois de cèdre, jasmin, patchouli",b:"clearwood, mousse de chêne, bois sec",img:"",col:"#8a6b54",st:"#d9b36c",prices:{"30": 2000, "50": 3000, "80": 4000, "100": 5000}},
+ {id:144,n:"Ruby Kajal",g:"Mixte",maison:"Kajal",y:"2025",f:"Ambré vanillé gourmand",t:"cerise, fruits rouges, ananas, noix de coco, amande",h:"crème fouettée, sucre brun, glace",b:"vanille, musc, fève tonka, ambre, benjoin",img:"",col:"#8a6b54",st:"#d9b36c",prices:{"30": 2000, "50": 3000, "80": 4000, "100": 5000}},
+ {id:145,n:"Almaz Kajal",g:"Mixte",maison:"Kajal",y:"2022",f:"Floral fruité",t:"cassis, citron d’Amalfi, mandarine, bergamote",h:"framboise, héliotrope, rose turque, iris",b:"musc, notes boisées, vanille, ambre, sucre brun",img:"",col:"#8a6b54",st:"#d9b36c",prices:{"30": 3000, "50": 4500, "80": 6000, "100": 7500}},
+ {id:146,n:"Lamar Kajal",g:"Mixte",maison:"Kajal",y:"2020",f:"Floral oriental fruité",t:"ananas, pomme, orange, fruits rouges, bergamote, cardamome, coriandre",h:"rose bulgare, rose turque, magnolia, jasmin sambac, safran",b:"ambroxan, musc, caramel, vanille, cèdre, mousse",img:"",col:"#8a6b54",st:"#d9b36c",prices:{"30": 3000, "50": 4500, "80": 6000, "100": 7500}},
+ {id:147,n:"Blue Talisman",g:"Mixte",maison:"Ex Nihilo",y:"2023",f:"Boisé ambré fruité",t:"poire, bergamote, mandarine, gingembre",h:"fleur d’oranger, georgywood",b:"musc, ambrofix, akigalawood, cèdre",img:"",col:"#8a6b54",st:"#d9b36c",prices:{"30": 3000, "50": 4500, "80": 6000, "100": 7500}},
+ {id:148,n:"Fleur Narcotique",g:"Mixte",maison:"Ex Nihilo",y:"2014",f:"Floral fruité",t:"bergamote, litchi, pêche",h:"pivoine, fleur d’oranger, jasmin",b:"bois transparents, musc, mousse",img:"",col:"#8a6b54",st:"#d9b36c",prices:{"30": 5000, "50": 7500, "80": 10000, "100": 12500}},
+ {id:149,n:"Oud Maracujá",g:"Mixte",maison:"Maison Crivelli",y:"2023",f:"Boisé fruité exotique",t:"fruit de la passion, safran",h:"rose turque, accord cuiré",b:"oud, benjoin, ciste, patchouli, vanille, akigalawood",img:"",col:"#8a6b54",st:"#d9b36c",prices:{"30": 3000, "50": 4500, "80": 6000, "100": 7500}},
+ {id:150,n:"Oud Cadenza",g:"Mixte",maison:"Maison Crivelli",y:"2024",f:"Boisé gourmand",t:"cardamome, cannelle, safran, accord sucre de canne",h:"dattes confites, davana, cacao",b:"oud, vanille, patchouli, fève tonka, myrrhe",img:"",col:"#8a6b54",st:"#d9b36c",prices:{"30": 4000, "50": 6000, "80": 8000, "100": 10000}},
+ {id:151,n:"Vanilla Powder",g:"Mixte",maison:"Matière Première",y:"2023",f:"Boisé vanillé poudré",t:"poudre de noix de coco, héliotrope",h:"vanille de Madagascar",b:"palo santo, muscs blancs",img:"",col:"#8a6b54",st:"#d9b36c",prices:{"30": 2000, "50": 3000, "80": 4000, "100": 5000}},
+ {id:152,n:"Megamare",g:"Mixte",maison:"Orto Parisi",y:"2019",f:"Marin boisé",t:"notes marines, bergamote",h:"algues, notes minérales",b:"ambre gris, musc, bois",img:"",col:"#8a6b54",st:"#d9b36c",prices:{"30": 8000, "50": 12000, "80": 16000, "100": 20000}},
+ {id:153,n:"Erba Pura",g:"Mixte",maison:"Xerjoff",y:"2013",f:"Fruité ambré",t:"citron, bergamote de Calabre, orange de Sicile",h:"fruits méditerranéens",b:"ambre, vanille de Madagascar, musc blanc",img:"",col:"#8a6b54",st:"#d9b36c",prices:{"30": 1000, "50": 1500, "80": 2000, "100": 2500}},
+ {id:154,n:"Vibrato",g:"Mixte",maison:"Sospiro",y:"2022",f:"Hespéridé aromatique boisé",t:"pamplemousse, bergamote, mandarine, gingembre, romarin",h:"magnolia, rose de Damas, bois blond",b:"vétiver, patchouli, santal indien, musc, ambre, fève tonka",img:"",col:"#8a6b54",st:"#d9b36c",prices:{"30": 1000, "50": 1500, "80": 2000, "100": 2500}},
+ {id:155,n:"Accento",g:"Mixte",maison:"Sospiro",y:"2011",f:"Boisé floral oriental",t:"ananas, jacinthe",h:"poivre rose, jasmin, iris",b:"musc, ambre, vétiver, patchouli, vanille",img:"",col:"#8a6b54",st:"#d9b36c",prices:{"30": 1000, "50": 1500, "80": 2000, "100": 2500}},
+ {id:156,n:"Eros",g:"Homme",maison:"Versace",y:"2012",f:"Fougère aromatique",t:"menthe, pomme verte, citron",h:"fève tonka, ambroxan, géranium",b:"vanille, vétiver, mousse de chêne, cèdre",img:"",col:"#8a6b54",st:"#d9b36c",prices:{"30": 1000, "50": 1500, "80": 2000, "100": 2500}},
+ {id:157,n:"Dylan Blue",g:"Homme",maison:"Versace",y:"2016",f:"Aromatique aquatique",t:"bergamote, pamplemousse, feuille de figuier",h:"feuille de violette, papyrus, patchouli, poivre noir",b:"encens, musc, fève tonka, safran, ambrox",img:"",col:"#8a6b54",st:"#d9b36c",prices:{"30": 1000, "50": 1500, "80": 2000, "100": 2500}},
+ {id:158,n:"Crystal Noir",g:"Femme",maison:"Versace",y:"2004",f:"Ambré floral épicé",t:"poivre, cardamome, gingembre",h:"gardénia, pivoine, fleur d’oranger, noix de coco",b:"bois de santal, musc, ambre",img:"",col:"#8a6b54",st:"#d9b36c",prices:{"30": 1000, "50": 1500, "80": 2000, "100": 2500}},
+ {id:159,n:"Bright Crystal",g:"Femme",maison:"Versace",y:"2006",f:"Floral fruité",t:"yuzu, grenade, accord glacé",h:"pivoine, magnolia, lotus",b:"musc, acajou, ambre",img:"",col:"#8a6b54",st:"#d9b36c",prices:{"30": 1000, "50": 1500, "80": 2000, "100": 2500}},
+ {id:160,n:"Cherry in the Air",g:"Femme",maison:"Escada",y:"2013",f:"Fruité gourmand",t:"cerise noire, mandarine",h:"guimauve, gardénia, noix de coco",b:"vanille, bois de santal, musc",img:"",col:"#8a6b54",st:"#d9b36c",prices:{"30": 1000, "50": 1500, "80": 2000, "100": 2500}},
+ {id:161,n:"Moon Sparkle",g:"Femme",maison:"Escada",y:"2007",f:"Floral fruité",t:"fraise, fruits rouges, agrumes",h:"pois de senteur, jasmin, rose",b:"musc, vanille, bois",img:"",col:"#8a6b54",st:"#d9b36c",prices:{"30": 1000, "50": 1500, "80": 2000, "100": 2500}},
+ {id:162,n:"Bali Paradise",g:"Femme",maison:"Escada",y:"2024",f:"Floral fruité tropical",t:"pitaya",h:"strelitzia",b:"bois de santal",img:"",col:"#8a6b54",st:"#d9b36c",prices:{"30": 1000, "50": 1500, "80": 2000, "100": 2500}},
+ {id:163,n:"Candy Love",g:"Femme",maison:"Escada",y:"2020",f:"Fruité gourmand",t:"pomme, orange, citron",h:"rose, crème fouettée, vanille",b:"musc, fève tonka, bois",img:"",col:"#8a6b54",st:"#d9b36c",prices:{"30": 1000, "50": 1500, "80": 2000, "100": 2500}},
+ {id:164,n:"Miami Blossom",g:"Femme",maison:"Escada",y:"2019",f:"Floral fruité",t:"ananas, orange, mandarine",h:"fleur de tiaré, jasmin, notes tropicales",b:"bois de santal, musc",img:"",col:"#8a6b54",st:"#d9b36c",prices:{"30": 1000, "50": 1500, "80": 2000, "100": 2500}},
+ {id:165,n:"Poudrée",g:"Femme",maison:"Narciso Rodriguez",y:"2016",f:"Floral poudré musqué",t:"jasmin blanc, rose bulgare",h:"musc",b:"vétiver, cèdre noir, cèdre blanc",img:"",col:"#8a6b54",st:"#d9b36c",prices:{"30": 1000, "50": 1500, "80": 2000, "100": 2500}},
+ {id:166,n:"For Her",g:"Femme",maison:"Narciso Rodriguez",y:"2003",f:"Chypré floral musqué",t:"fleur d’oranger, osmanthus",h:"musc",b:"ambre, vétiver, vanille, patchouli",img:"",col:"#8a6b54",st:"#d9b36c",prices:{"30": 1000, "50": 1500, "80": 2000, "100": 2500}},
+ {id:167,n:"Musc Nude",g:"Femme",maison:"Narciso Rodriguez",y:"2024",f:"Chypré floral musqué",t:"poivre rose, bouquet floral blanc, jasmin blanc",h:"rose de Damas, musc",b:"bois doux, patchouli d’Indonésie, fève tonka",img:"",col:"#8a6b54",st:"#d9b36c",prices:{"30": 1000, "50": 1500, "80": 2000, "100": 2500}},
+ {id:168,n:"Angel Fantasm",g:"Femme",maison:"Mugler",y:"2024",f:"Ambré fruité gourmand",t:"ananas, bergamote",h:"noix de coco, fleur de tiaré",b:"patchouli, vanille bourbon, ambre",img:"",col:"#8a6b54",st:"#d9b36c",prices:{"30": 1000, "50": 1500, "80": 2000, "100": 2500}},
+ {id:169,n:"Angel Elixir",g:"Femme",maison:"Mugler",y:"2023",f:"Ambré floral boisé",t:"poivre rose, notes vertes",h:"jasmin, ylang-ylang, fleur d’oranger",b:"vanille bourbon, bois de santal, ambre",img:"",col:"#8a6b54",st:"#d9b36c",prices:{"30": 1000, "50": 1500, "80": 2000, "100": 2500}},
+ {id:170,n:"Mademoiselle Rochas",g:"Femme",maison:"Rochas",y:"2017",f:"Floral fruité",t:"groseille, feuilles de lierre, pomme d’amour",h:"rose, jasmin, violette",b:"bois de santal, ambre gris, musc",img:"",col:"#8a6b54",st:"#d9b36c",prices:{"30": 1000, "50": 1500, "80": 2000, "100": 2500}},
+ {id:171,n:"Mademoiselle Rochas Couture",g:"Femme",maison:"Rochas",y:"2019",f:"Boisé floral",t:"bergamote, poire, poivre rose",h:"fleur d’oranger, héliotrope, muguet",b:"bois de santal, musc, fève tonka",img:"",col:"#8a6b54",st:"#d9b36c",prices:{"30": 1000, "50": 1500, "80": 2000, "100": 2500}},
+ {id:172,n:"Black Amber",g:"Femme",maison:"Zara",y:"2016",f:"Ambré vanillé",t:"mandarine, fruits",h:"vanille, ambre",b:"bois, musc",img:"",col:"#8a6b54",st:"#d9b36c",prices:{"30": 1000, "50": 1500, "80": 2000, "100": 2500}},
+ {id:173,n:"Nude Bouquet",g:"Femme",maison:"Zara",y:"2017",f:"Floral fruité",t:"bergamote, notes fruitées",h:"bouquet floral",b:"vanille, musc, bois",img:"",col:"#8a6b54",st:"#d9b36c",prices:{"30": 1000, "50": 1500, "80": 2000, "100": 2500}},
+ {id:174,n:"Wonder Rose",g:"Femme",maison:"Zara",y:"2016",f:"Floral fruité",t:"pamplemousse, fruits rouges",h:"rose, notes florales",b:"vanille, musc, bois",img:"",col:"#8a6b54",st:"#d9b36c",prices:{"30": 1000, "50": 1500, "80": 2000, "100": 2500}},
+ {id:175,n:"Gardenia",g:"Femme",maison:"Zara",y:"2016",f:"Floral gourmand",t:"fleur d’oranger, notes fruitées",h:"gardénia, jasmin",b:"vanille, musc, bois",img:"",col:"#8a6b54",st:"#d9b36c",prices:{"30": 1000, "50": 1500, "80": 2000, "100": 2500}},
+ {id:176,n:"Fruity",g:"Femme",maison:"Zara",y:"",f:"Floral fruité",t:"pamplemousse, rose, mandarine, cassis",h:"muguet, jasmin, notes vertes",b:"vanille, bois de santal, ambre, musc",img:"",col:"#8a6b54",st:"#d9b36c",prices:{"30": 1000, "50": 1500, "80": 2000, "100": 2500}},
+ {id:177,n:"Orchid",g:"Femme",maison:"Zara",y:"2016",f:"Floral",t:"orchidée, notes fruitées",h:"notes florales",b:"vanille, musc",img:"",col:"#8a6b54",st:"#d9b36c",prices:{"30": 1000, "50": 1500, "80": 2000, "100": 2500}},
+ {id:178,n:"Vendetta Uomo",g:"Homme",maison:"Valentino",y:"2026",f:"Boisé épicé gourmand",t:"gingembre du Pérou",h:"accord de liqueur de cannelle",b:"patchouli, bois charnels",img:"",col:"#8a6b54",st:"#d9b36c",prices:{"30": 1000, "50": 1500, "80": 2000, "100": 2500}},
+ {id:179,n:"Vendetta Donna",g:"Femme",maison:"Valentino",y:"2026",f:"Floral gourmand boisé",t:"nectar d’orange sanguine",h:"tubéreuse Osmobloom",b:"bois de santal",img:"",col:"#8a6b54",st:"#d9b36c",prices:{"30": 1000, "50": 1500, "80": 2000, "100": 2500}},
+ {id:180,n:"Born in Roma Uomo Extradose",g:"Homme",maison:"Valentino",y:"2025",f:"Fougère boisé ambré",t:"notes épicées, gingembre",h:"lavande sauvage, lavandin",b:"vétiver, notes boisées, bois de gaïac",img:"",col:"#8a6b54",st:"#d9b36c",prices:{"30": 1000, "50": 1500, "80": 2000, "100": 2500}},
+ {id:181,n:"Born in Roma Donna Extradose",g:"Femme",maison:"Valentino",y:"2025",f:"Floral ambré gourmand",t:"cassis",h:"accord de rhum",b:"vanille de Madagascar",img:"",col:"#8a6b54",st:"#d9b36c",prices:{"30": 1000, "50": 1500, "80": 2000, "100": 2500}},
+ {id:182,n:"Valentino Classique",g:"Femme",maison:"Valentino",y:"1981",f:"Floral",t:"mandarine, bergamote, fleur d’oranger",h:"œillet, jacinthe, melon, pêche, violette, muguet, jasmin, ylang-ylang",b:"iris, bois de santal, mousse, vétiver, ambre",img:"",col:"#8a6b54",st:"#d9b36c",prices:{"30": 1000, "50": 1500, "80": 2000, "100": 2500}},
+ {id:183,n:"Valentino Donna",g:"Femme",maison:"Valentino",y:"2015",f:"Floral chypré ambré",t:"bergamote, pamplemousse",h:"iris, rose de Bulgarie, praline, mahonia",b:"cuir, vanille, patchouli",img:"",col:"#8a6b54",st:"#d9b36c",prices:{"30": 1000, "50": 1500, "80": 2000, "100": 2500}},
+ {id:184,n:"Valentino Uomo",g:"Homme",maison:"Valentino",y:"2014",f:"Boisé gourmand cuiré",t:"bergamote, myrte",h:"noisette, chocolat, café torréfié",b:"cuir, cèdre",img:"",col:"#8a6b54",st:"#d9b36c",prices:{"30": 1000, "50": 1500, "80": 2000, "100": 2500}},
+ {id:185,n:"Baccarat Rouge 540",g:"Mixte",maison:"Maison Francis Kurkdjian",y:"2015",f:"Boisé ambré floral",t:"safran, jasmin",h:"bois ambré, ambre gris, hedione",b:"résine de sapin, cèdre, sucre, ambroxan, mousse de chêne",img:"",col:"#8a6b54",st:"#d9b36c",prices:{"30": 1000, "50": 1500, "80": 2000, "100": 2500}},
+ {id:186,n:"Grand Soir",g:"Mixte",maison:"Maison Francis Kurkdjian",y:"2016",f:"Ambré boisé",t:"labdanum, orange",h:"lavande, benjoin du Siam",b:"ambre, vanille, fève tonka, musc, cèdre",img:"",col:"#8a6b54",st:"#d9b36c",prices:{"30": 1000, "50": 1500, "80": 2000, "100": 2500}}
 ];
 P.forEach(function(x){x.maison=x.maison||"Jean Paul Gaultier";});
 var cats = ["Tous","Homme","Femme","Mixte"], cur = "Tous", cart = {};
@@ -976,7 +1051,7 @@ function renderGrid(){
   $("resultsCount").textContent=results.length+" parfum"+(results.length>1?"s":"")+" trouvé"+(results.length>1?"s":"");
   $("grid").innerHTML = results.length ? results.map(function(x){
     return '<article class="card" data-product="'+x.id+'" tabindex="0" role="button" aria-label="Découvrir '+x.n+'">'+
-      '<div class="pic"'+perfumeStageStyle(x)+'><img src="'+x.img+'" alt="Flacon du parfum '+x.n+'" loading="lazy" onerror="this.onerror=null;this.alt=\'Photo du flacon indisponible\';this.style.opacity=\'0.25\';this.parentNode.classList.add(\'image-missing\')"></div>'+
+      '<div class="pic"'+perfumeStageStyle(x)+'>'+(x.img?'<img src="'+x.img+'" alt="Flacon du parfum '+x.n+'" loading="lazy" onerror="this.onerror=null;this.alt=\'Photo du flacon indisponible\';this.style.opacity=\'0.25\';this.parentNode.classList.add(\'image-missing\')">':'<div class="no-image"><span>ANOU STORE</span><b>'+x.n+'</b></div>')+'</div>'+
       '<h3>'+x.n+'</h3><div class="tag"><span class="g">'+x.g+'</span>'+x.maison+' · '+x.y+'</div>'+
       '<div class="notes"><i>'+x.f+'</i><br><b>Tête</b> : '+x.t+'<br><b>Cœur</b> : '+x.h+'<br><b>Fond</b> : '+x.b+'</div>'+
       '<button class="select-size discover-card" type="button" data-product="'+x.id+'">Découvrir</button></article>';
@@ -985,7 +1060,8 @@ function renderGrid(){
 var selectedSize = 50, selectedQty = 1, selectedIntent = "cart", directPurchaseReturnCart = null;
 function updateSizeModal(){
   $("sizeOptions").innerHTML=SIZES.map(function(v){
-    return '<button type="button" class="size-option'+(v.ml===selectedSize?' active':'')+'" data-size="'+v.ml+'" aria-pressed="'+(v.ml===selectedSize)+'"><b>'+v.ml+' ml</b><span>'+fmt(v.price)+'</span></button>';
+    var productPrice=priceFor(v.ml,selectedProduct);
+    return '<button type="button" class="size-option'+(v.ml===selectedSize?' active':'')+'" data-size="'+v.ml+'" aria-pressed="'+(v.ml===selectedSize)+'"><b>'+v.ml+' ml</b><span>'+fmt(productPrice)+'</span></button>';
   }).join("");
   $("quantityValue").textContent=selectedQty;
   $("modalPrice").textContent=fmt(priceFor(selectedSize,selectedProduct)*selectedQty);
@@ -997,7 +1073,7 @@ function openSize(id,intent){
   selectedSize=50;selectedQty=1;
   $("sizeProductName").textContent=selectedProduct.n+" · "+selectedProduct.f;
   $("modalProductPhoto").setAttribute("style",perfumeStageStyle(selectedProduct).replace(/^ style="|"$/g,""));
-  $("modalProductPhoto").innerHTML='<img src="'+selectedProduct.img+'" alt="Flacon de '+selectedProduct.n+'">';
+  $("modalProductPhoto").innerHTML=selectedProduct.img?'<img src="'+selectedProduct.img+'" alt="Flacon de '+selectedProduct.n+'">':'<div class="no-image"><span>ANOU STORE</span><b>'+selectedProduct.n+'</b></div>';
   $("modalNotes").textContent="Tête : "+selectedProduct.t+" · Cœur : "+selectedProduct.h+" · Fond : "+selectedProduct.b;
   updateSizeModal();
   $("sizeModal").classList.add("open");
@@ -1434,6 +1510,125 @@ async function loadAdminProducts(){
     $("productsMsg").textContent=active?"Parfum désactivé.":"Parfum réactivé.";await loadAdminProducts();await loadPublicProducts();
   };});
 }
+
+var NEW_PERFUME_BATCH = [
+  {name:"Coco Vanille", brand:"Mancera", multiplier:1, gender:"Mixte", year:"2016", family:"Floral gourmand", top:"noix de coco, pêche blanche", heart:"ylang-ylang, fleur de tiaré, jasmin égyptien", base:"notes boisées, vanille de Madagascar, musc blanc"},
+  {name:"Roses Vanille", brand:"Mancera", multiplier:1, gender:"Mixte", year:"2011", family:"Floral gourmand", top:"citron de Calabre", heart:"loukoum, rose turque", base:"cèdre, vanille, musc blanc"},
+  {name:"Black Vanilla", brand:"Mancera", multiplier:1, gender:"Mixte", year:"2017", family:"Floral gourmand", top:"bergamote, cassis, noix de coco, pêche blanche", heart:"rose bulgare, violette, jasmin", base:"vanille de Madagascar, musc blanc"},
+  {name:"Tobacco Vanille", brand:"Tom Ford", multiplier:2, gender:"Mixte", year:"2007", family:"Ambré épicé", top:"feuille de tabac, épices", heart:"tabac, vanille, cacao, fève tonka", base:"fruits secs, notes boisées"},
+  {name:"Ombre Leather", brand:"Tom Ford", multiplier:1, gender:"Mixte", year:"2018", family:"Cuiré boisé", top:"cardamome", heart:"cuir, jasmin sambac", base:"patchouli, ambre, mousse"},
+  {name:"Lost Cherry", brand:"Tom Ford", multiplier:2, gender:"Mixte", year:"2018", family:"Ambré fruité gourmand", top:"cerise noire, amande amère", heart:"cerise griotte, prune, rose turque, jasmin sambac", base:"fève tonka, vanille, baume du Pérou, bois de santal, vétiver, cèdre"},
+  {name:"Bois Pacifique", brand:"Tom Ford", multiplier:1, gender:"Mixte", year:"2024", family:"Boisé épicé", top:"cardamome, curcuma", heart:"iris, bois de santal", base:"bois de chêne, akigalawood, oliban"},
+  {name:"Black Orchid", brand:"Tom Ford", multiplier:1, gender:"Femme", year:"2006", family:"Floral ambré", top:"truffe, gardénia, ylang-ylang, bergamote, cassis", heart:"orchidée noire, lotus, notes fruitées", base:"patchouli, encens, vétiver, bois de santal, vanille, chocolat, ambre"},
+  {name:"L'Immensité", brand:"Louis Vuitton", multiplier:3, gender:"Homme", year:"2018", family:"Boisé aromatique", top:"pamplemousse, gingembre", heart:"notes aquatiques, sauge, romarin, géranium", base:"ambre, labdanum, ambrox"},
+  {name:"Imagination", brand:"Louis Vuitton", multiplier:2, gender:"Homme", year:"2021", family:"Aromatique ambré", top:"cédrat, bergamote, orange", heart:"néroli, gingembre, cannelle", base:"thé noir, ambrox, bois de gaïac, oliban"},
+  {name:"Imagination", brand:"Louis Vuitton", multiplier:4, gender:"Homme", year:"2021", family:"Aromatique ambré", top:"cédrat, bergamote, orange", heart:"néroli, gingembre, cannelle", base:"thé noir, ambrox, bois de gaïac, oliban"},
+  {name:"Ombre Nomade", brand:"Louis Vuitton", multiplier:3, gender:"Mixte", year:"2018", family:"Boisé ambré", top:"framboise, safran", heart:"rose, oud, encens", base:"benjoin, bois ambré, bouleau, géranium"},
+  {name:"Pacific Chill", brand:"Louis Vuitton", multiplier:2, gender:"Mixte", year:"2023", family:"Aromatique fruité", top:"cédrat, orange, menthe, cassis, coriandre", heart:"graines de carotte, abricot, basilic, rose de mai", base:"dattes, figue, ambrette"},
+  {name:"Fleur du Désert", brand:"Louis Vuitton", multiplier:2, gender:"Mixte", year:"2022", family:"Floral ambré", top:"miel, cannelle", heart:"rose, jasmin, fleur d’oranger", base:"oud, ambroxan, ambrette"},
+  {name:"Symphony", brand:"Louis Vuitton", multiplier:2, gender:"Mixte", year:"2021", family:"Hespéridé", top:"pamplemousse, bergamote", heart:"notes hespéridées", base:"accords frais et lumineux"},
+  {name:"City of Stars", brand:"Louis Vuitton", multiplier:3, gender:"Femme", year:"2022", family:"Hespéridé floral", top:"citron vert, orange sanguine, citron", heart:"fleur de tiaré, notes florales solaires", base:"musc"},
+  {name:"Étoile Filante", brand:"Louis Vuitton", multiplier:2, gender:"Femme", year:"2021", family:"Floral fruité", top:"abricot, notes fruitées", heart:"magnolia, jasmin", base:"musc blanc"},
+  {name:"Delina", brand:"Parfums de Marly", multiplier:1, gender:"Femme", year:"2017", family:"Floral fruité", top:"rhubarbe, litchi, bergamote, noix de muscade", heart:"rose turque, pivoine, musc, pétalia, vanille", base:"cashmeran, encens, cèdre, vétiver"},
+  {name:"Pegasus", brand:"Parfums de Marly", multiplier:2, gender:"Homme", year:"2011", family:"Ambré fougère", top:"bergamote, héliotrope, cumin", heart:"amande amère, lavande, jasmin", base:"vanille, bois de santal, ambre"},
+  {name:"Althaïr", brand:"Parfums de Marly", multiplier:2, gender:"Homme", year:"2023", family:"Ambré vanillé", top:"cannelle, cardamome, fleur d’oranger, bergamote", heart:"vanille bourbon, élémi", base:"praline, musc, ambrox, bois de gaïac"},
+  {name:"Layton", brand:"Parfums de Marly", multiplier:3, gender:"Homme", year:"2016", family:"Boisé aromatique", top:"pomme, lavande, bergamote, mandarine", heart:"violette, géranium, jasmin", base:"vanille, cardamome, bois de santal, poivre, bois de gaïac, patchouli"},
+  {name:"Valaya", brand:"Parfums de Marly", multiplier:2, gender:"Femme", year:"2023", family:"Floral musqué boisé", top:"aldéhydes, pêche blanche, bergamote", heart:"fleur d’oranger, muguet, vétiver", base:"musc, ambrox, vanille, akigalawood"},
+  {name:"Erba Gold", brand:"Xerjoff", multiplier:3, gender:"Mixte", year:"2022", family:"Fruité frais", top:"citron d’Amalfi, orange du Brésil, bergamote de Calabre, gingembre", heart:"clou de girofle, pomme verte, cardamome, melon, poire", base:"ambre, vanille de Madagascar, musc, notes boisées"},
+  {name:"Naxos", brand:"Xerjoff", multiplier:2, gender:"Mixte", year:"2015", family:"Ambré gourmand", top:"citron, bergamote, lavande", heart:"miel, cannelle, jasmin, cashmeran", base:"tabac, fève tonka, vanille"},
+  {name:"1888", brand:"Casamorati (Xerjoff)", multiplier:2, gender:"Mixte", year:"2013", family:"Floral épicé ambré", top:"coriandre, clou de girofle, poivre vert, safran", heart:"rose, néroli, ylang-ylang", base:"ambre, bois de santal de Mysore, patchouli, bouleau"},
+  {name:"Hundred Silent Ways", brand:"Nishane", multiplier:2, gender:"Mixte", year:"2016", family:"Floral gourmand boisé", top:"mandarine, pêche, tubéreuse", heart:"gardénia, jasmin, iris", base:"bois de santal, vanille, vétiver"},
+  {name:"Hacivat", brand:"Nishane", multiplier:2, gender:"Mixte", year:"2017", family:"Chypré hespéridé boisé", top:"bergamote, pamplemousse, ananas", heart:"bois de cèdre, jasmin, patchouli", base:"clearwood, mousse de chêne, bois sec"},
+  {name:"Ruby Kajal", brand:"Kajal", multiplier:2, gender:"Mixte", year:"2025", family:"Ambré vanillé gourmand", top:"cerise, fruits rouges, ananas, noix de coco, amande", heart:"crème fouettée, sucre brun, glace", base:"vanille, musc, fève tonka, ambre, benjoin"},
+  {name:"Almaz Kajal", brand:"Kajal", multiplier:3, gender:"Mixte", year:"2022", family:"Floral fruité", top:"cassis, citron d’Amalfi, mandarine, bergamote", heart:"framboise, héliotrope, rose turque, iris", base:"musc, notes boisées, vanille, ambre, sucre brun"},
+  {name:"Lamar Kajal", brand:"Kajal", multiplier:3, gender:"Mixte", year:"2020", family:"Floral oriental fruité", top:"ananas, pomme, orange, fruits rouges, bergamote, cardamome, coriandre", heart:"rose bulgare, rose turque, magnolia, jasmin sambac, safran", base:"ambroxan, musc, caramel, vanille, cèdre, mousse"},
+  {name:"Blue Talisman", brand:"Ex Nihilo", multiplier:3, gender:"Mixte", year:"2023", family:"Boisé ambré fruité", top:"poire, bergamote, mandarine, gingembre", heart:"fleur d’oranger, georgywood", base:"musc, ambrofix, akigalawood, cèdre"},
+  {name:"Fleur Narcotique", brand:"Ex Nihilo", multiplier:5, gender:"Mixte", year:"2014", family:"Floral fruité", top:"bergamote, litchi, pêche", heart:"pivoine, fleur d’oranger, jasmin", base:"bois transparents, musc, mousse"},
+  {name:"Oud Maracujá", brand:"Maison Crivelli", multiplier:3, gender:"Mixte", year:"2023", family:"Boisé fruité exotique", top:"fruit de la passion, safran", heart:"rose turque, accord cuiré", base:"oud, benjoin, ciste, patchouli, vanille, akigalawood"},
+  {name:"Oud Cadenza", brand:"Maison Crivelli", multiplier:4, gender:"Mixte", year:"2024", family:"Boisé gourmand", top:"cardamome, cannelle, safran, accord sucre de canne", heart:"dattes confites, davana, cacao", base:"oud, vanille, patchouli, fève tonka, myrrhe"},
+  {name:"Vanilla Powder", brand:"Matière Première", multiplier:2, gender:"Mixte", year:"2023", family:"Boisé vanillé poudré", top:"poudre de noix de coco, héliotrope", heart:"vanille de Madagascar", base:"palo santo, muscs blancs"},
+  {name:"Megamare", brand:"Orto Parisi", multiplier:8, gender:"Mixte", year:"2019", family:"Marin boisé", top:"notes marines, bergamote", heart:"algues, notes minérales", base:"ambre gris, musc, bois"},
+  {name:"Erba Pura", brand:"Xerjoff", multiplier:1, gender:"Mixte", year:"2013", family:"Fruité ambré", top:"citron, bergamote de Calabre, orange de Sicile", heart:"fruits méditerranéens", base:"ambre, vanille de Madagascar, musc blanc"},
+  {name:"Vibrato", brand:"Sospiro", multiplier:1, gender:"Mixte", year:"2022", family:"Hespéridé aromatique boisé", top:"pamplemousse, bergamote, mandarine, gingembre, romarin", heart:"magnolia, rose de Damas, bois blond", base:"vétiver, patchouli, santal indien, musc, ambre, fève tonka"},
+  {name:"Accento", brand:"Sospiro", multiplier:1, gender:"Mixte", year:"2011", family:"Boisé floral oriental", top:"ananas, jacinthe", heart:"poivre rose, jasmin, iris", base:"musc, ambre, vétiver, patchouli, vanille"},
+  {name:"Eros", brand:"Versace", multiplier:1, gender:"Homme", year:"2012", family:"Fougère aromatique", top:"menthe, pomme verte, citron", heart:"fève tonka, ambroxan, géranium", base:"vanille, vétiver, mousse de chêne, cèdre"},
+  {name:"Dylan Blue", brand:"Versace", multiplier:1, gender:"Homme", year:"2016", family:"Aromatique aquatique", top:"bergamote, pamplemousse, feuille de figuier", heart:"feuille de violette, papyrus, patchouli, poivre noir", base:"encens, musc, fève tonka, safran, ambrox"},
+  {name:"Crystal Noir", brand:"Versace", multiplier:1, gender:"Femme", year:"2004", family:"Ambré floral épicé", top:"poivre, cardamome, gingembre", heart:"gardénia, pivoine, fleur d’oranger, noix de coco", base:"bois de santal, musc, ambre"},
+  {name:"Bright Crystal", brand:"Versace", multiplier:1, gender:"Femme", year:"2006", family:"Floral fruité", top:"yuzu, grenade, accord glacé", heart:"pivoine, magnolia, lotus", base:"musc, acajou, ambre"},
+  {name:"Cherry in the Air", brand:"Escada", multiplier:1, gender:"Femme", year:"2013", family:"Fruité gourmand", top:"cerise noire, mandarine", heart:"guimauve, gardénia, noix de coco", base:"vanille, bois de santal, musc"},
+  {name:"Moon Sparkle", brand:"Escada", multiplier:1, gender:"Femme", year:"2007", family:"Floral fruité", top:"fraise, fruits rouges, agrumes", heart:"pois de senteur, jasmin, rose", base:"musc, vanille, bois"},
+  {name:"Bali Paradise", brand:"Escada", multiplier:1, gender:"Femme", year:"2024", family:"Floral fruité tropical", top:"pitaya", heart:"strelitzia", base:"bois de santal"},
+  {name:"Candy Love", brand:"Escada", multiplier:1, gender:"Femme", year:"2020", family:"Fruité gourmand", top:"pomme, orange, citron", heart:"rose, crème fouettée, vanille", base:"musc, fève tonka, bois"},
+  {name:"Miami Blossom", brand:"Escada", multiplier:1, gender:"Femme", year:"2019", family:"Floral fruité", top:"ananas, orange, mandarine", heart:"fleur de tiaré, jasmin, notes tropicales", base:"bois de santal, musc"},
+  {name:"Poudrée", brand:"Narciso Rodriguez", multiplier:1, gender:"Femme", year:"2016", family:"Floral poudré musqué", top:"jasmin blanc, rose bulgare", heart:"musc", base:"vétiver, cèdre noir, cèdre blanc"},
+  {name:"For Her", brand:"Narciso Rodriguez", multiplier:1, gender:"Femme", year:"2003", family:"Chypré floral musqué", top:"fleur d’oranger, osmanthus", heart:"musc", base:"ambre, vétiver, vanille, patchouli"},
+  {name:"Musc Nude", brand:"Narciso Rodriguez", multiplier:1, gender:"Femme", year:"2024", family:"Chypré floral musqué", top:"poivre rose, bouquet floral blanc, jasmin blanc", heart:"rose de Damas, musc", base:"bois doux, patchouli d’Indonésie, fève tonka"},
+  {name:"Angel Fantasm", brand:"Mugler", multiplier:1, gender:"Femme", year:"2024", family:"Ambré fruité gourmand", top:"ananas, bergamote", heart:"noix de coco, fleur de tiaré", base:"patchouli, vanille bourbon, ambre"},
+  {name:"Angel Elixir", brand:"Mugler", multiplier:1, gender:"Femme", year:"2023", family:"Ambré floral boisé", top:"poivre rose, notes vertes", heart:"jasmin, ylang-ylang, fleur d’oranger", base:"vanille bourbon, bois de santal, ambre"},
+  {name:"Mademoiselle Rochas", brand:"Rochas", multiplier:1, gender:"Femme", year:"2017", family:"Floral fruité", top:"groseille, feuilles de lierre, pomme d’amour", heart:"rose, jasmin, violette", base:"bois de santal, ambre gris, musc"},
+  {name:"Mademoiselle Rochas Couture", brand:"Rochas", multiplier:1, gender:"Femme", year:"2019", family:"Boisé floral", top:"bergamote, poire, poivre rose", heart:"fleur d’oranger, héliotrope, muguet", base:"bois de santal, musc, fève tonka"},
+  {name:"Black Amber", brand:"Zara", multiplier:1, gender:"Femme", year:"2016", family:"Ambré vanillé", top:"mandarine, fruits", heart:"vanille, ambre", base:"bois, musc"},
+  {name:"Nude Bouquet", brand:"Zara", multiplier:1, gender:"Femme", year:"2017", family:"Floral fruité", top:"bergamote, notes fruitées", heart:"bouquet floral", base:"vanille, musc, bois"},
+  {name:"Wonder Rose", brand:"Zara", multiplier:1, gender:"Femme", year:"2016", family:"Floral fruité", top:"pamplemousse, fruits rouges", heart:"rose, notes florales", base:"vanille, musc, bois"},
+  {name:"Gardenia", brand:"Zara", multiplier:1, gender:"Femme", year:"2016", family:"Floral gourmand", top:"fleur d’oranger, notes fruitées", heart:"gardénia, jasmin", base:"vanille, musc, bois"},
+  {name:"Fruity", brand:"Zara", multiplier:1, gender:"Femme", year:"", family:"Floral fruité", top:"pamplemousse, rose, mandarine, cassis", heart:"muguet, jasmin, notes vertes", base:"vanille, bois de santal, ambre, musc"},
+  {name:"Orchid", brand:"Zara", multiplier:1, gender:"Femme", year:"2016", family:"Floral", top:"orchidée, notes fruitées", heart:"notes florales", base:"vanille, musc"},
+  {name:"Vendetta Uomo", brand:"Valentino", multiplier:1, gender:"Homme", year:"2026", family:"Boisé épicé gourmand", top:"gingembre du Pérou", heart:"accord de liqueur de cannelle", base:"patchouli, bois charnels"},
+  {name:"Vendetta Donna", brand:"Valentino", multiplier:1, gender:"Femme", year:"2026", family:"Floral gourmand boisé", top:"nectar d’orange sanguine", heart:"tubéreuse Osmobloom", base:"bois de santal"},
+  {name:"Born in Roma Uomo Extradose", brand:"Valentino", multiplier:1, gender:"Homme", year:"2025", family:"Fougère boisé ambré", top:"notes épicées, gingembre", heart:"lavande sauvage, lavandin", base:"vétiver, notes boisées, bois de gaïac"},
+  {name:"Born in Roma Donna Extradose", brand:"Valentino", multiplier:1, gender:"Femme", year:"2025", family:"Floral ambré gourmand", top:"cassis", heart:"accord de rhum", base:"vanille de Madagascar"},
+  {name:"Valentino Classique", brand:"Valentino", multiplier:1, gender:"Femme", year:"1981", family:"Floral", top:"mandarine, bergamote, fleur d’oranger", heart:"œillet, jacinthe, melon, pêche, violette, muguet, jasmin, ylang-ylang", base:"iris, bois de santal, mousse, vétiver, ambre"},
+  {name:"Valentino Donna", brand:"Valentino", multiplier:1, gender:"Femme", year:"2015", family:"Floral chypré ambré", top:"bergamote, pamplemousse", heart:"iris, rose de Bulgarie, praline, mahonia", base:"cuir, vanille, patchouli"},
+  {name:"Valentino Uomo", brand:"Valentino", multiplier:1, gender:"Homme", year:"2014", family:"Boisé gourmand cuiré", top:"bergamote, myrte", heart:"noisette, chocolat, café torréfié", base:"cuir, cèdre"},
+  {name:"Baccarat Rouge 540", brand:"Maison Francis Kurkdjian", multiplier:1, gender:"Mixte", year:"2015", family:"Boisé ambré floral", top:"safran, jasmin", heart:"bois ambré, ambre gris, hedione", base:"résine de sapin, cèdre, sucre, ambroxan, mousse de chêne"},
+  {name:"Grand Soir", brand:"Maison Francis Kurkdjian", multiplier:1, gender:"Mixte", year:"2016", family:"Ambré boisé", top:"labdanum, orange", heart:"lavande, benjoin du Siam", base:"ambre, vanille, fève tonka, musc, cèdre"}
+];
+async function importNewPerfumeBatch(){
+  if(!db){$("productsMsg").textContent="Connexion Supabase indisponible.";return;}
+  var btn=$("importNewPerfumes");btn.disabled=true;btn.textContent="Importation…";
+  $("productsMsg").textContent="Vérification des parfums déjà présents…";
+  try{
+    var existing=await db.from("products").select("legacy_id,name,brand,prices");
+    if(existing.error)throw existing.error;
+    var rows=existing.data||[];
+    var norm=function(v){return String(v||"").trim().toLocaleLowerCase("fr");};
+    var priceForMultiplier=function(m){return {"30":1000*m,"50":1500*m,"80":2000*m,"100":2500*m};};
+    var pending=NEW_PERFUME_BATCH.filter(function(p){
+      var target=priceForMultiplier(p.multiplier);
+      return !rows.some(function(r){
+        var rp=r.prices||{};
+        return norm(r.name)===norm(p.name)&&norm(r.brand)===norm(p.brand)&&
+          Number(rp["30"])===target["30"]&&Number(rp["50"])===target["50"]&&
+          Number(rp["80"])===target["80"]&&Number(rp["100"])===target["100"];
+      });
+    });
+    if(!pending.length){
+      $("productsMsg").textContent="Aucun ajout nécessaire : les 70 références et leurs tarifs sont déjà présents.";
+      return;
+    }
+    var maxId=rows.reduce(function(max,r){return Math.max(max,Number(r.legacy_id)||0);},0);
+    var now=new Date().toISOString();
+    var payload=pending.map(function(p,i){
+      var m=p.multiplier;
+      return {
+        legacy_id:maxId+i+1,sort_order:maxId+i+1,name:p.name,brand:p.brand,gender:p.gender||"Mixte",
+        year:p.year||"",fragrance_family:p.family||"",top_notes:p.top||"",heart_notes:p.heart||"",base_notes:p.base||"",
+        image_url:"",color:"#8a6b54",accent_color:"#d9b36c",
+        prices:priceForMultiplier(m),updated_at:now,is_active:true
+      };
+    });
+    var ins=await db.from("products").insert(payload);
+    if(ins.error)throw ins.error;
+    $("productsMsg").textContent=pending.length+" parfum(s) ajouté(s) à Supabase avec leurs genres et fiches olfactives. Les photos restent à compléter.";
+    await loadAdminProducts();await loadPublicProducts();
+  }catch(err){
+    $("productsMsg").textContent="Import impossible : "+(err.message||String(err));
+  }finally{
+    btn.disabled=false;btn.textContent="Importer les 70 nouveaux parfums";
+  }
+}
+$("importNewPerfumes").onclick=importNewPerfumeBatch;
+
 $("cancelProductEdit").onclick=resetProductForm;
 $("productForm").addEventListener("submit",async function(e){
   e.preventDefault();if(!db){$("productsMsg").textContent="Connexion Supabase indisponible.";return;}
@@ -1710,6 +1905,43 @@ nav{gap:12px}
  .cart-btn{width:29px;height:29px}
  .account-btn{width:28px;height:28px;min-width:28px}
  .theme-toggle{width:47px;min-width:47px}
+}
+</style>
+
+
+<style id="anou-mobile-photo-price-fix">
+/* Les flacons respirent davantage dans leur cadre, sans recadrage ni zoom forcé. */
+.pic{height:260px;min-height:260px;padding:16px;}
+.pic img{width:66%;height:78%;max-width:66%;max-height:78%;object-fit:contain;object-position:center;transform:none !important;}
+.card:hover .pic img{transform:none !important;}
+.modal-product-photo{min-height:0;}
+.modal-product-photo img{width:70%;height:82%;max-width:70%;max-height:82%;object-fit:contain;object-position:center;}
+/* Navigation et contenu adaptés aux écrans tactiles. */
+button,a,input,select{touch-action:manipulation;}
+input,select,textarea{font-size:16px;}
+@media(max-width:600px){
+  .pic{height:225px;min-height:225px;padding:12px;}
+  .pic img{width:62%;height:76%;max-width:62%;max-height:76%;}
+  .modal-product-photo{height:205px !important;padding:8px !important;}
+  .modal-product-photo img{width:64%;height:82%;max-width:64%;max-height:82%;}
+  .card{padding:12px;border-radius:14px;}
+  .card h3{font-size:22px;line-height:1.15;}
+  .tag{font-size:10px;line-height:1.5;overflow-wrap:anywhere;}
+  .notes{font-size:12px;line-height:1.55;}
+  .select-size{min-height:44px;padding:12px 14px;}
+  .filters{justify-content:flex-start;overflow-x:auto;flex-wrap:nowrap;padding:3px 1px 9px;scrollbar-width:thin;}
+  .chip{flex:0 0 auto;min-height:40px;}
+  .hero p{font-size:15px;line-height:1.55;}
+  section{padding-left:16px;padding-right:16px;}
+  .size-panel{max-height:calc(100dvh - 20px);overflow-y:auto;overscroll-behavior:contain;}
+  .product-form-grid,.product-price-grid{gap:9px;}
+  #adminPanel .admin-table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+}
+@media(max-width:360px){
+  .pic{height:205px;min-height:205px;}
+  .pic img{width:58%;height:74%;max-width:58%;max-height:74%;}
+  .hero h1{font-size:30px;}
+  .card h3{font-size:20px;}
 }
 </style>
 
