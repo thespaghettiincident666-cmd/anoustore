@@ -967,7 +967,7 @@ var P = [
  {id:138,n:"Valaya",g:"Femme",maison:"Parfums de Marly",y:"2023",f:"Floral musqué boisé",t:"aldéhydes, pêche blanche, bergamote",h:"fleur d’oranger, muguet, vétiver",b:"musc, ambrox, vanille, akigalawood",img:"",col:"#8a6b54",st:"#d9b36c",prices:{"30": 2000, "50": 3000, "80": 4000, "100": 5000}},
  {id:139,n:"Erba Gold",g:"Mixte",maison:"Xerjoff",y:"2022",f:"Fruité frais",t:"citron d’Amalfi, orange du Brésil, bergamote de Calabre, gingembre",h:"clou de girofle, pomme verte, cardamome, melon, poire",b:"ambre, vanille de Madagascar, musc, notes boisées",img:"",col:"#8a6b54",st:"#d9b36c",prices:{"30": 3000, "50": 4500, "80": 6000, "100": 7500}},
  {id:140,n:"Naxos",g:"Mixte",maison:"Xerjoff",y:"2015",f:"Ambré gourmand",t:"citron, bergamote, lavande",h:"miel, cannelle, jasmin, cashmeran",b:"tabac, fève tonka, vanille",img:"",col:"#8a6b54",st:"#d9b36c",prices:{"30": 2000, "50": 3000, "80": 4000, "100": 5000}},
- {id:141,n:"1888",g:"Mixte",maison:"Casamorati (Xerjoff)",y:"2013",f:"Floral épicé ambré",t:"coriandre, clou de girofle, poivre vert, safran",h:"rose, néroli, ylang-ylang",b:"ambre, bois de santal de Mysore, patchouli, bouleau",img:"",col:"#8a6b54",st:"#d9b36c",prices:{"30": 2000, "50": 3000, "80": 4000, "100": 5000}},
+ {id:141,n:"Casamorati 1888 x2",g:"Mixte",maison:"Xerjoff",y:"2013",f:"Floral épicé ambré",t:"coriandre, clou de girofle, poivre vert, safran",h:"rose, néroli, ylang-ylang",b:"ambre, bois de santal de Mysore, patchouli, bouleau",img:"",col:"#8a6b54",st:"#d9b36c",prices:{"30": 2000, "50": 3000, "80": 4000, "100": 5000}},
  {id:142,n:"Hundred Silent Ways",g:"Mixte",maison:"Nishane",y:"2016",f:"Floral gourmand boisé",t:"mandarine, pêche, tubéreuse",h:"gardénia, jasmin, iris",b:"bois de santal, vanille, vétiver",img:"",col:"#8a6b54",st:"#d9b36c",prices:{"30": 2000, "50": 3000, "80": 4000, "100": 5000}},
  {id:143,n:"Hacivat",g:"Mixte",maison:"Nishane",y:"2017",f:"Chypré hespéridé boisé",t:"bergamote, pamplemousse, ananas",h:"bois de cèdre, jasmin, patchouli",b:"clearwood, mousse de chêne, bois sec",img:"",col:"#8a6b54",st:"#d9b36c",prices:{"30": 2000, "50": 3000, "80": 4000, "100": 5000}},
  {id:144,n:"Ruby Kajal",g:"Mixte",maison:"Kajal",y:"2025",f:"Ambré vanillé gourmand",t:"cerise, fruits rouges, ananas, noix de coco, amande",h:"crème fouettée, sucre brun, glace",b:"vanille, musc, fève tonka, ambre, benjoin",img:"",col:"#8a6b54",st:"#d9b36c",prices:{"30": 2000, "50": 3000, "80": 4000, "100": 5000}},
@@ -1912,4 +1912,45 @@ input,select,textarea{font-size:16px;}
 }
 </style>
 
+
+<style id="anou-admin-dashboard-carousel">
+/* Tableau de bord horizontal coulissant */
+#adminPanel .admin-stats{
+  display:flex!important; flex-wrap:nowrap!important; gap:14px!important;
+  overflow-x:auto; overflow-y:hidden; padding:4px 3px 13px; margin:22px 0 18px;
+  scroll-snap-type:x mandatory; scroll-padding:3px; overscroll-behavior-x:contain;
+  -webkit-overflow-scrolling:touch; scrollbar-width:none;
+}
+#adminPanel .admin-stats::-webkit-scrollbar{display:none}
+#adminPanel .admin-stat{
+  flex:0 0 clamp(225px,27vw,285px); min-width:0; min-height:116px;
+  display:flex; flex-direction:column; justify-content:space-between;
+  scroll-snap-align:start; border:1px solid rgba(185,138,75,.22);
+  background:linear-gradient(145deg,#fffdf9 0%,#f5eee3 100%);
+  box-shadow:0 8px 22px rgba(43,25,32,.07);
+}
+#adminPanel .admin-stat span{color:#76675d;font-weight:700}
+#adminPanel .admin-stat b{color:#321a29}
+#adminPanel .admin-nav{
+  position:relative; display:flex; flex-wrap:nowrap; gap:9px; overflow-x:auto;
+  padding:8px 5px 13px; margin:18px 0 15px; scroll-snap-type:x proximity;
+  -webkit-overflow-scrolling:touch; scrollbar-width:none;
+}
+#adminPanel .admin-nav::-webkit-scrollbar{display:none}
+#adminPanel .admin-nav button{
+  flex:0 0 auto; scroll-snap-align:start; min-height:44px; padding:11px 19px;
+  border:1px solid #e7dccb; border-radius:12px; background:#fffdf9; color:#493843;
+  box-shadow:0 3px 10px rgba(43,25,32,.045); white-space:nowrap;
+}
+#adminPanel .admin-nav button.active{
+  background:linear-gradient(135deg,#3b2030,#21131c); color:#fff7eb;
+  border-color:#3b2030; box-shadow:0 6px 16px rgba(50,26,41,.2);
+}
+@media(max-width:760px){
+  #adminPanel .admin-stats{gap:10px!important; margin:16px 0 13px}
+  #adminPanel .admin-stat{flex-basis:min(78vw,270px); min-height:105px; padding:15px}
+  #adminPanel .admin-nav{margin:12px -3px 12px; padding:7px 3px 12px; gap:7px}
+  #adminPanel .admin-nav button{min-height:42px; padding:10px 15px; border-radius:11px}
+}
+</style>
 </body></html>
