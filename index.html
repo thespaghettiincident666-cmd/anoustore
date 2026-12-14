@@ -562,6 +562,37 @@ html,body,header,section,article,footer,main,nav,.product-card,.card,.modal,.pan
 .card.out-of-stock .pic img{filter:grayscale(.45);opacity:.72}
 .card .discover-card:disabled{opacity:.65;cursor:not-allowed;background:#555!important;color:#fff!important;border-color:#777!important}
 </style>
+<style id="anou-admin-soft-redesign">
+#adminPanel{--admin-bg:#f5f2ec;--admin-card:#fffdfa;--admin-line:#e9e2d7;background:var(--admin-bg);color:#39352f;font-family:"Manrope","Segoe UI",sans-serif!important;border:1px solid #eee8de;border-radius:26px;box-shadow:0 18px 55px rgba(65,49,25,.07);margin:28px auto!important;padding:clamp(18px,3vw,38px)!important}
+#adminPanel h2,#adminPanel h3,#adminPanel h4{color:#37332d}#adminPanel p,#adminPanel small{color:#81796e}
+#adminPanel .admin-box,#adminPanel .product-admin-form,#adminPanel .admin-stat{background:var(--admin-card)!important;border:1px solid var(--admin-line)!important;border-radius:20px!important;box-shadow:0 5px 18px rgba(65,49,25,.035)!important}
+#adminPanel .admin-box{padding:clamp(16px,2.4vw,26px)!important;margin:16px 0!important}
+#adminPanel .admin-stats{display:flex!important;gap:14px!important;overflow-x:auto!important;overflow-y:hidden!important;padding:4px 2px 14px!important;margin:18px 0 22px!important;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:#d6c5a7 transparent;-webkit-overflow-scrolling:touch}
+#adminPanel .admin-stat{flex:1 0 205px;min-width:0;scroll-snap-align:start;padding:19px 20px!important;border-radius:18px!important;position:relative;overflow:hidden}
+#adminPanel .admin-stat:before{content:"";position:absolute;left:0;top:16px;bottom:16px;width:3px;border-radius:4px;background:#c7a66d}
+#adminPanel .admin-stat span{font-size:11px!important;letter-spacing:.055em;text-transform:uppercase;color:#898071!important;font-weight:700}
+#adminPanel .admin-stat b{font-size:clamp(22px,2.4vw,29px)!important;color:#38332b!important;font-weight:700;letter-spacing:-.035em}
+#adminPanel .admin-nav{display:flex!important;flex-wrap:nowrap!important;gap:7px!important;overflow-x:auto!important;padding:5px 2px 12px!important;margin:14px 0 20px!important;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#adminPanel .admin-nav::-webkit-scrollbar{display:none}
+#adminPanel .admin-nav button{flex:0 0 auto;border:1px solid #e8e0d3!important;background:#fffdfa!important;color:#71695e!important;border-radius:12px!important;padding:11px 17px!important;font:700 12px "Manrope",sans-serif!important;transition:background .18s,transform .18s,border-color .18s}
+#adminPanel .admin-nav button.active{background:#eee4d2!important;color:#6c5128!important;border-color:#d7c29c!important;box-shadow:inset 0 -2px #bd9856!important}
+#adminPanel .admin-table-wrap{border:1px solid var(--admin-line);border-radius:16px;background:#fffdfa;overflow:auto}
+#adminPanel .admin-table{border-collapse:separate!important;border-spacing:0!important;min-width:760px!important;background:transparent!important}
+#adminPanel .admin-table th{background:#f7f3ec!important;color:#837968!important;font-size:10px!important;letter-spacing:.09em;padding:14px 12px!important;border-bottom:1px solid #e9e2d7!important}
+#adminPanel .admin-table td{padding:15px 12px!important;border-bottom:1px solid #f0ebe3!important;color:#514b42!important;line-height:1.55}
+#adminPanel .admin-table tbody tr:last-child td{border-bottom:0!important}#adminPanel .admin-table tbody tr:hover{background:#fcfaf6!important}
+#adminPanel .admin-table td b{color:#39342d;font-weight:750}#adminPanel .admin-table td small{color:#9a9185!important}
+#adminPanel .admin-pill{background:#f5f0e7!important;border:1px solid #e9dfce!important;color:#786544!important;padding:5px 9px!important;font-weight:650}
+#adminPanel .admin-product-thumb{width:58px!important;height:68px!important;object-fit:contain!important;background:transparent!important;padding:0!important;border:0!important;border-radius:0!important;mix-blend-mode:multiply;filter:drop-shadow(0 3px 4px rgba(40,30,15,.08))}
+#adminPanel .admin-action,#adminPanel button.admin-action,#adminPanel .product-form-actions button{background:linear-gradient(135deg,#d8bf91,#bd9856)!important;color:#332719!important;border:1px solid #c8a66d!important;border-radius:11px!important;box-shadow:0 3px 8px rgba(130,96,43,.10)!important;font-weight:750!important}
+#adminPanel .admin-action:hover,#adminPanel .product-form-actions button:hover{filter:brightness(1.025);transform:translateY(-1px)}
+#adminPanel .admin-btn-edit,#adminPanel .admin-btn-stock,#adminPanel .admin-btn-toggle,#adminPanel .admin-btn-danger{background:linear-gradient(135deg,#d8bf91,#bd9856)!important;color:#332719!important;border-color:#c8a66d!important}
+#adminPanel input,#adminPanel select,#adminPanel textarea{background:#fffefa!important;color:#494238!important;border:1px solid #e5ddcf!important;border-radius:11px!important;min-height:42px;font:500 13px "Manrope",sans-serif!important}
+#adminPanel input:focus,#adminPanel select:focus,#adminPanel textarea:focus{outline:3px solid rgba(189,152,86,.16)!important;border-color:#c6a66d!important}
+#adminPanel label{color:#756d61!important;font-weight:650}#adminPanel .product-admin-form{background:#fbf8f2!important}#adminPanel .admin-muted{color:#898174!important}
+@media(max-width:760px){#adminPanel{margin:14px 8px!important;padding:16px 12px!important;border-radius:19px!important}#adminPanel .admin-stat{flex:0 0 76%;min-width:210px;padding:16px!important}#adminPanel .admin-nav button{padding:10px 14px!important}#adminPanel .admin-box{padding:14px!important}#adminPanel .admin-table-wrap{border-radius:13px}}
+@media(prefers-reduced-motion:reduce){#adminPanel *{transition:none!important;scroll-behavior:auto!important}}
+</style>
 </head>
 <body style="">
 <header>
@@ -1914,23 +1945,29 @@ input,select,textarea{font-size:16px;}
 
 
 <style id="anou-admin-dashboard-carousel">
-/* Tableau de bord horizontal coulissant */
+/* Indicateurs du tableau de bord : bandeau volontairement partiel et coulissant */
 #adminPanel .admin-stats{
-  display:flex!important; flex-wrap:nowrap!important; gap:14px!important;
-  overflow-x:auto; overflow-y:hidden; padding:4px 3px 13px; margin:22px 0 18px;
-  scroll-snap-type:x mandatory; scroll-padding:3px; overscroll-behavior-x:contain;
-  -webkit-overflow-scrolling:touch; scrollbar-width:none;
+  display:flex!important; flex-wrap:nowrap!important; gap:13px!important;
+  width:min(100%, 590px); max-width:590px; box-sizing:border-box;
+  overflow-x:auto!important; overflow-y:hidden; padding:5px 4px 14px; margin:22px 0 18px;
+  scroll-snap-type:x mandatory; scroll-padding:4px; overscroll-behavior-x:contain;
+  -webkit-overflow-scrolling:touch; scrollbar-width:thin;
+  scrollbar-color:rgba(181,139,76,.48) transparent;
+  position:relative;
 }
-#adminPanel .admin-stats::-webkit-scrollbar{display:none}
+#adminPanel .admin-stats::-webkit-scrollbar{height:5px}
+#adminPanel .admin-stats::-webkit-scrollbar-track{background:rgba(130,105,78,.09);border-radius:9px}
+#adminPanel .admin-stats::-webkit-scrollbar-thumb{background:rgba(181,139,76,.48);border-radius:9px}
 #adminPanel .admin-stat{
-  flex:0 0 clamp(225px,27vw,285px); min-width:0; min-height:116px;
+  flex:0 0 275px!important; width:275px; min-width:275px; min-height:116px;
   display:flex; flex-direction:column; justify-content:space-between;
   scroll-snap-align:start; border:1px solid rgba(185,138,75,.22);
   background:linear-gradient(145deg,#fffdf9 0%,#f5eee3 100%);
-  box-shadow:0 8px 22px rgba(43,25,32,.07);
+  box-shadow:0 6px 18px rgba(43,25,32,.055); border-radius:16px;
 }
 #adminPanel .admin-stat span{color:#76675d;font-weight:700}
 #adminPanel .admin-stat b{color:#321a29}
+/* La navigation des rubriques reste elle aussi coulissante */
 #adminPanel .admin-nav{
   position:relative; display:flex; flex-wrap:nowrap; gap:9px; overflow-x:auto;
   padding:8px 5px 13px; margin:18px 0 15px; scroll-snap-type:x proximity;
@@ -1947,10 +1984,10 @@ input,select,textarea{font-size:16px;}
   border-color:#3b2030; box-shadow:0 6px 16px rgba(50,26,41,.2);
 }
 @media(max-width:760px){
-  #adminPanel .admin-stats{gap:10px!important; margin:16px 0 13px}
-  #adminPanel .admin-stat{flex-basis:min(78vw,270px); min-height:105px; padding:15px}
-  #adminPanel .admin-nav{margin:12px -3px 12px; padding:7px 3px 12px; gap:7px}
-  #adminPanel .admin-nav button{min-height:42px; padding:10px 15px; border-radius:11px}
+  #adminPanel .admin-stats{width:100%;max-width:100%;gap:10px!important;margin:16px 0 13px;}
+  #adminPanel .admin-stat{flex-basis:82vw!important;width:82vw;min-width:82vw;max-width:310px;min-height:105px;padding:15px;}
+  #adminPanel .admin-nav{margin:12px -3px 12px;padding:7px 3px 12px;gap:7px}
+  #adminPanel .admin-nav button{min-height:42px;padding:10px 15px;border-radius:11px}
 }
 </style>
 </body></html>
