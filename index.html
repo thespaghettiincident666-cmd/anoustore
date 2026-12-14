@@ -935,7 +935,7 @@ html,body,header,section,article,footer,main,nav,.product-card,.card,.modal,.pan
 <div id="cartToast" role="status" aria-live="polite"><span id="cartToastText">Ajouté au panier</span><button type="button" id="toastViewCart">Voir le panier</button></div>
 
 <div id="loyaltyPromo" class="loyalty-promo" aria-hidden="true"><section class="loyalty-promo-card" role="dialog" aria-modal="true" aria-labelledby="promoTitle"><button type="button" class="loyalty-promo-close" id="promoClose" aria-label="Fermer">×</button><div class="promo-brand">ANOUSTORE</div><p class="promo-eyebrow">LE PROGRAMME PRIVILÈGE</p><div class="promo-gift" aria-hidden="true"><svg viewBox="0 0 48 48" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 20h34v22H7z"></path><path d="M5 14h38v8H5z"></path><path d="M24 14v28"></path><path d="M24 14c-2-10-15-11-15-4 0 6 9 6 15 4Z"></path><path d="M24 14c2-10 15-11 15-4 0 6-9 6-15 4Z"></path></svg></div><h2 id="promoTitle">Un cadeau offert<br>avec votre 10ᵉ commande</h2><p>Chaque commande livrée et payée vous rapproche de votre récompense. À votre dixième commande, votre achat est accompagné d’un cadeau : choisissez le parfum offert parmi notre catalogue.</p><div class="promo-steps" aria-label="Dix commandes pour un cadeau"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>✦</span></div><button type="button" class="promo-cta" id="promoJoin">Créer mon compte &amp; découvrir</button><p class="promo-note">Une commande livrée et payée = un tampon · Cadeau offert avec la 10ᵉ commande</p></section></div>
-<div id="accountModal" class="account-overlay" aria-hidden="true"><section class="account-panel" role="dialog" aria-modal="true" aria-labelledby="accountTitle"><div class="account-head"><div><p class="tag">Anou Store · Espace client</p><h2 id="accountTitle">Mon compte</h2></div><button type="button" id="accountClose" aria-label="Fermer">×</button></div><div id="accountAuth"><div class="account-tabs"><button type="button" class="active" data-auth-mode="login">Connexion</button><button type="button" data-auth-mode="signup">Créer un compte</button></div><div id="accountSignupFields" hidden=""><label>Nom et prénom</label><input id="accountName" autocomplete="name" placeholder="Votre nom"><label>Téléphone</label><input id="accountPhone" type="tel" autocomplete="tel" placeholder="Votre numéro de téléphone"></div><label>Adresse e-mail</label><input id="accountEmail" type="email" autocomplete="email" placeholder="nom@exemple.com"><label>Mot de passe</label><input id="accountPassword" type="password" autocomplete="current-password" placeholder="Au moins 8 caractères"><button type="button" class="admin-action account-submit" id="accountSubmit">Se connecter</button><p id="accountMessage" class="admin-error" aria-live="polite">La connexion sera disponible après configuration du service de compte.</p><p class="admin-muted">Un compte permet de retrouver vos commandes et votre carte fidélité sur vos appareils.</p></div><div id="accountDashboard" hidden=""><div class="account-welcome"><div><b id="accountWelcomeName">Bienvenue</b><p id="accountWelcomeEmail" class="admin-muted"></p></div><button type="button" class="account-logout" id="accountLogout">Déconnexion</button></div><div class="loyalty-card"><div class="loyalty-top"><span>ANOU STORE</span><span>CARTE PRIVILÈGE</span></div><h3>Votre fidélité est récompensée</h3><p id="loyaltyStatus">0 commande passée sur 10</p><div class="loyalty-stamps" id="loyaltyStamps"></div><p class="loyalty-caption">10 commandes passées avec votre compte = 1 parfum gratuit au choix.</p></div><div id="rewardBox" class="reward-box" hidden=""><h3>🎁 Votre cadeau est disponible !</h3><p id="rewardIntro">Pour votre 10e commande, choisissez un parfum standard disponible. Votre sélection sera soumise à validation par Anou Store.</p><div id="rewardGallery" class="reward-gallery" aria-label="Parfums éligibles au cadeau"></div><button type="button" class="admin-action" id="claimReward" disabled>Soumettre mon choix</button><p id="rewardMessage" class="admin-error" aria-live="polite"></p></div><div class="account-orders"><h3>Mes commandes</h3><div id="customerOrders" class="admin-muted">Chargement…</div></div></div></section></div>
+<div id="accountModal" class="account-overlay" aria-hidden="true"><section class="account-panel" role="dialog" aria-modal="true" aria-labelledby="accountTitle"><div class="account-head"><div><p class="tag">Anou Store · Espace client</p><h2 id="accountTitle">Mon compte</h2></div><button type="button" id="accountClose" aria-label="Fermer">×</button></div><div id="accountAuth"><div class="account-tabs"><button type="button" class="active" data-auth-mode="login">Connexion</button><button type="button" data-auth-mode="signup">Créer un compte</button></div><div id="accountSignupFields" hidden=""><label>Nom et prénom</label><input id="accountName" autocomplete="name" placeholder="Votre nom"><label>Téléphone</label><input id="accountPhone" type="tel" autocomplete="tel" placeholder="Votre numéro de téléphone"></div><label>Adresse e-mail</label><input id="accountEmail" type="email" autocomplete="email" placeholder="nom@exemple.com"><label>Mot de passe</label><input id="accountPassword" type="password" autocomplete="current-password" placeholder="Au moins 8 caractères"><button type="button" class="admin-action account-submit" id="accountSubmit">Se connecter</button><p id="accountMessage" class="admin-error" aria-live="polite"></p><p class="admin-muted">Un compte permet de retrouver vos commandes et votre carte fidélité sur vos appareils.</p></div><div id="accountDashboard" hidden=""><div class="account-welcome"><div><b id="accountWelcomeName">Bienvenue</b><p id="accountWelcomeEmail" class="admin-muted"></p></div><button type="button" class="account-logout" id="accountLogout">Déconnexion</button></div><div class="loyalty-card"><div class="loyalty-top"><span>ANOU STORE</span><span>CARTE PRIVILÈGE</span></div><h3>Votre fidélité est récompensée</h3><p id="loyaltyStatus">0 commande passée sur 10</p><div class="loyalty-stamps" id="loyaltyStamps"></div><p class="loyalty-caption">10 commandes passées avec votre compte = 1 parfum gratuit au choix.</p></div><div id="rewardBox" class="reward-box" hidden=""><h3>🎁 Votre cadeau est disponible !</h3><p id="rewardIntro">Pour votre 10e commande, choisissez un parfum standard disponible. Votre sélection sera soumise à validation par Anou Store.</p><div id="rewardGallery" class="reward-gallery" aria-label="Parfums éligibles au cadeau"></div><button type="button" class="admin-action" id="claimReward" disabled>Soumettre mon choix</button><p id="rewardMessage" class="admin-error" aria-live="polite"></p></div><div class="account-orders"><h3>Mes commandes</h3><div id="customerOrders" class="admin-muted">Chargement…</div></div></div></section></div>
 
 <section id="adminPanel" aria-label="Administration Anou Store">
   <div class="admin-top admin-top-compact"><div class="admin-brand-mark"><p class="tag">ANOU STORE <span>·</span> ESPACE PRIVÉ</p></div><div class="admin-head-actions"><button type="button" class="theme-toggle admin-theme-switch" id="adminThemeToggle" aria-label="Changer le thème" aria-pressed="false" title="Changer le thème"><span class="theme-track-icon theme-sun" aria-hidden="true">☼</span><span class="theme-track-icon theme-moon" aria-hidden="true">☾</span><span class="theme-knob" aria-hidden="true"></span></button><button type="button" class="admin-icon-action" id="adminLogout" style="display:none" aria-label="Quitter la session" title="Quitter la session"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5M14 8l4 4-4 4M8 12h10"/></svg></button></div></div>
@@ -1523,7 +1523,7 @@ $("accountModal").addEventListener("click",function(e){if(e.target===$("accountM
 function setAuthMode(mode){authMode=mode;document.querySelectorAll("[data-auth-mode]").forEach(function(b){b.classList.toggle("active",b.dataset.authMode===mode);});$("accountSignupFields").hidden=mode!=="signup";$("accountSubmit").textContent=mode==="signup"?"Créer mon compte":"Se connecter";$("accountMessage").textContent="";}
 document.querySelectorAll("[data-auth-mode]").forEach(function(b){b.onclick=function(){setAuthMode(b.dataset.authMode);};});
 async function refreshCustomerAccount(){
-  if(!db){$("accountMessage").textContent="La connexion sera disponible après configuration du service de compte.";return;}
+  if(!db){$("accountMessage").textContent="";return;}
   var session=await db.auth.getSession();currentCustomer=session.data&&session.data.session?session.data.session.user:null;
   if(currentCustomer&&currentCustomer.app_metadata&&currentCustomer.app_metadata.role==="admin"){
     currentCustomer=null;$("accountAuth").hidden=false;$("accountDashboard").hidden=true;
@@ -2549,4 +2549,269 @@ html:has(#adminPanel.active) body{background:#faf6ef}
 })();
 
 </script>
+<style id="anou-store-v2">
+/* ═══ Anou Store · boutique v2 — mobile d'abord, confortable sur iPhone et Android ═══ */
+html{padding-top:0!important;padding-bottom:0!important;-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+html:has(#sizeModal.open,#drawer.open,#checkoutModal.open,#accountModal.open,#loyaltyPromo.show){overflow:hidden}
+body{-webkit-tap-highlight-color:transparent}
+button,a,input,select,summary{touch-action:manipulation}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+/* ── En-tête : fin, translucide, zones tactiles de 40 px minimum ── */
+body>header{position:sticky;top:0!important;z-index:20;padding:calc(8px + env(safe-area-inset-top,0px)) max(14px,4vw) 8px!important;min-height:56px!important;gap:10px!important;background:color-mix(in srgb,var(--bg) 88%,transparent)!important;-webkit-backdrop-filter:saturate(1.6) blur(16px);backdrop-filter:saturate(1.6) blur(16px);border-bottom:1px solid color-mix(in srgb,var(--gold) 30%,var(--line))!important}
+body>header .logo{font-size:21px!important;letter-spacing:.13em!important;gap:9px!important}
+body>header .mark{width:38px!important;height:38px!important}
+body>header .mark img{width:22px!important}
+body>header nav{gap:10px!important;align-items:center}
+body>header .cart-btn,body>header .account-btn{width:42px!important;height:42px!important;min-width:42px!important}
+body>header .cart-btn svg,body>header .account-btn svg{width:20px!important;height:20px!important}
+body>header .cart-btn #count{top:-6px!important;right:-6px!important;min-width:20px!important;height:20px!important;font-size:11px!important}
+@media(max-width:899px){body>header nav a{display:none!important}}
+@media(max-width:400px){body>header .logo{font-size:15.5px!important;letter-spacing:.07em!important;gap:6px!important}body>header .mark{width:32px!important;height:32px!important}body>header .mark img{width:18px!important}body>header nav{gap:8px!important}body>header .cart-btn,body>header .account-btn{width:40px!important;height:40px!important;min-width:40px!important}}
+@media(max-width:340px){body>header .logo{font-size:13.5px!important;letter-spacing:.04em!important}}
+
+/* Interrupteur de thème : style iOS, soleil / lune */
+body>header #themeToggle.theme-toggle{position:relative!important;flex:none;width:54px!important;min-width:54px!important;height:30px!important;min-height:30px!important;padding:0!important;border-radius:999px!important;border:1px solid color-mix(in srgb,var(--gold) 60%,transparent)!important;background:linear-gradient(180deg,#e6dcc8,#f4eddf)!important;box-shadow:inset 0 1px 3px rgba(60,40,10,.2)!important;overflow:visible!important;cursor:pointer;transition:background .3s ease,border-color .3s ease!important}
+:root[data-theme="dark"] body>header #themeToggle.theme-toggle{background:linear-gradient(180deg,#171b20,#2a3038)!important;border-color:#8d7448!important;box-shadow:inset 0 1px 4px rgba(0,0,0,.6)!important}
+body>header #themeToggle::after{content:"";position:absolute;inset:-8px -5px}
+body>header #themeToggle .theme-track-icon{display:none!important}
+body>header #themeToggle .theme-knob{position:absolute!important;top:3px!important;left:3px!important;width:22px!important;height:22px!important;border-radius:50%!important;border:0!important;transform:translateX(0)!important;background:#fffdf8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b98a4b' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='4' fill='%23f3c15c'/%3E%3Cpath d='M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4'/%3E%3C/svg%3E") center/16px no-repeat!important;box-shadow:0 2px 6px rgba(40,25,5,.35),0 0 0 .5px rgba(0,0,0,.1)!important;transition:transform .32s cubic-bezier(.3,1.35,.5,1)!important}
+:root[data-theme="dark"] body>header #themeToggle .theme-knob{transform:translateX(24px)!important;background:#2b3038 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z' fill='%23e8d3a2'/%3E%3C/svg%3E") center/14px no-repeat!important;box-shadow:0 2px 6px rgba(0,0,0,.6),0 0 0 .5px rgba(255,255,255,.12)!important}
+@media (prefers-reduced-motion:reduce){body>header #themeToggle,body>header #themeToggle .theme-knob{transition:none!important}}
+
+/* ── Accueil ── */
+.hero .cta{display:inline-flex!important;align-items:center;justify-content:center;min-height:50px;padding:0 28px!important}
+@media(max-width:650px){.hero{min-height:min(76svh,540px)!important}}
+
+/* ── Titres de section ── */
+#catalogue>h2,#engagements>h2{font-size:clamp(30px,7vw,44px)!important;letter-spacing:.01em;margin-bottom:6px!important}
+#catalogue>h2::after,#engagements>h2::after{content:"";display:block;width:60px;height:1px;margin:12px auto 16px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+
+/* ── Barre de recherche collante (se cache en descendant, revient en remontant) ── */
+#catalogue{scroll-margin-top:calc(var(--hdr-h,58px) + 4px)}
+.catalog-bar{position:sticky;top:var(--hdr-h,58px);z-index:15;padding:8px 0 6px;background:var(--bg);box-shadow:0 0 0 50vw var(--bg),0 1px 0 50vw var(--line);clip-path:inset(0 -50vw);transition:transform .25s ease}
+.catalog-bar.is-hidden{transform:translateY(-110%)}
+.catalog-bar .catalog-tools{margin:0 auto 8px!important;max-width:850px}
+.catalog-bar .search-wrap,.catalog-bar .house-wrap{min-height:48px}
+.catalog-bar #productSearch,.catalog-bar #houseFilter{font-size:16px!important;min-height:46px;padding:0!important;-webkit-appearance:none;appearance:none}
+@media(max-width:620px){
+  .catalog-bar .catalog-tools{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)!important;gap:8px!important}
+  .catalog-bar .search-wrap,.catalog-bar .house-wrap{padding:0 11px!important;gap:7px!important}
+  .catalog-bar .house-wrap>span{display:none!important}
+}
+.catalog-bar .filters{display:flex!important;flex-wrap:nowrap!important;justify-content:flex-start!important;gap:8px!important;margin:0!important;padding:2px 1px 4px!important;overflow-x:auto;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;scrollbar-width:none}
+.catalog-bar .filters::-webkit-scrollbar{display:none}
+.catalog-bar .chip{flex:none;min-height:40px;padding:0 18px!important;scroll-snap-align:start}
+@media(min-width:821px){.catalog-bar .filters{justify-content:center!important}}
+.results-count{margin:12px 0 14px!important;font-size:12px!important;letter-spacing:.04em}
+
+/* ── Grille de parfums : 2 colonnes compactes sur téléphone ── */
+.grid{gap:14px!important}
+@media(max-width:699px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}}
+@media(min-width:700px){.grid{grid-template-columns:repeat(auto-fill,minmax(215px,1fr))!important;gap:18px!important}}
+.card{position:relative;padding:10px!important;border-radius:20px!important;content-visibility:auto;contain-intrinsic-size:auto 340px;transition:transform .2s ease,box-shadow .25s ease,border-color .25s ease;-webkit-tap-highlight-color:transparent}
+.card:active{transform:scale(.985)}
+@media(hover:hover){.card:hover{transform:translateY(-3px);box-shadow:0 18px 40px rgba(40,20,30,.13);border-color:color-mix(in srgb,var(--gold) 60%,var(--line))}}
+.card .pic{position:relative;height:auto!important;min-height:0!important;aspect-ratio:1/1.15;padding:8px!important;align-items:center;border-radius:14px!important}
+.card .pic img{position:absolute!important;inset:0;margin:auto!important;width:80%!important;height:86%!important;max-width:80%!important;max-height:86%!important;object-fit:contain}
+.card h3{margin-top:11px!important;font-size:clamp(17px,4.6vw,22px)!important;line-height:1.15!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.3em}
+.card .tag{margin-top:5px;font-size:10.5px!important;letter-spacing:.06em!important;line-height:1.5!important}
+.card .notes{flex:0 0 auto!important;margin:5px 0 4px!important}
+.card-price{margin-top:auto;padding-top:8px;font-weight:700;font-size:15px;color:var(--text)}
+.card-price small{font-weight:500;color:var(--muted);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase}
+.card .discover-card{min-height:44px;margin-top:8px!important;padding:0 12px!important;font-size:12.5px!important}
+@media(max-width:699px){
+  .card .notes{font-size:0!important;margin:4px 0 2px!important}
+  .card .notes b,.card .notes br{display:none!important}
+  .card .notes i{display:block;font-size:12px;font-style:italic;color:var(--muted);line-height:1.3}
+}
+
+/* ── Fenêtres : fondu rapide (0,25 s) au lieu de 1,5 s ── */
+#sizeModal,#checkoutModal,.account-overlay,.loyalty-promo{transition:opacity .22s ease,visibility 0s linear .22s,background-color .22s ease!important}
+#sizeModal.open,#checkoutModal.open,.account-overlay.open,.loyalty-promo.show{transition:opacity .22s ease,visibility 0s linear 0s!important}
+.size-panel,.checkout-panel,.account-panel,.loyalty-promo-card{transition:opacity .22s ease,transform .32s cubic-bezier(.2,.9,.3,1)!important}
+#sizeModal:not(.open) .size-panel,#checkoutModal:not(.open) .checkout-panel,.account-overlay:not(.open) .account-panel,.loyalty-promo:not(.show) .loyalty-promo-card{transform:translateY(18px) scale(.99)}
+#cartToast{transition:opacity .2s ease,transform .25s ease!important}
+#drawer{transition:transform .3s cubic-bezier(.2,.9,.3,1)!important}
+@media (prefers-reduced-motion:reduce){#sizeModal,#checkoutModal,.account-overlay,.loyalty-promo,.size-panel,.checkout-panel,.account-panel,.loyalty-promo-card,#drawer,#cartToast,.catalog-bar,.card{transition:none!important}}
+
+/* ── Fiche produit : volet qui monte du bas sur mobile ── */
+.sheet-x{display:none}
+@media(max-width:700px){
+  #sizeModal{align-items:flex-end!important;padding:0!important}
+  #sizeModal .size-panel{width:100%!important;max-width:none!important;max-height:92dvh!important;border-radius:26px 26px 0 0!important;padding:10px 16px 0!important;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+  #sizeModal:not(.open) .size-panel{transform:translateY(100%)!important}
+  .size-panel::before{content:"";display:block;width:42px;height:4px;border-radius:2px;margin:0 auto 12px;background:color-mix(in srgb,var(--muted) 45%,transparent)}
+  .sheet-x{display:grid;place-items:center;position:absolute;top:8px;right:10px;z-index:4;width:40px;height:40px;border:0;border-radius:50%;background:color-mix(in srgb,var(--surface) 80%,var(--bg));color:var(--text);font-size:24px;line-height:1}
+  .size-panel h3{font-size:24px!important;margin:0 36px 4px!important}
+  #sizeModal .modal-product-photo{height:min(34dvh,250px)!important}
+  .size-option{min-height:48px;padding:10px 12px!important}
+  .size-option b{font-size:14px!important}
+  .size-option span{font-size:13px!important}
+  .quantity-control button{width:44px!important;height:44px!important;font-size:22px!important}
+  .modal-actions{position:sticky;bottom:0;z-index:2;grid-template-columns:1fr!important;gap:8px!important;margin:6px -16px 0!important;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px))!important;background:linear-gradient(180deg,transparent 0,var(--surface) 22%)}
+  .modal-actions button{min-height:52px!important;font-size:14px!important}
+  .size-close{min-height:44px;margin:0 auto 6px!important}
+}
+
+/* ── Panier ── */
+@media(max-width:600px){
+  #drawer{width:100%!important;max-width:none!important;height:100dvh}
+  #drawer .qty button:not(.remove-item){width:38px!important;height:38px!important;min-width:38px!important;font-size:18px!important}
+  #drawer .qty span{min-width:22px!important;font-size:14px!important}
+  #drawer .remove-item{min-height:38px!important;padding:0 11px!important;font-size:11px!important}
+  #drawer .it{padding:12px 2px!important}
+  #drawer .drawer-footer button{min-height:50px;border-radius:999px;font-size:14px}
+}
+
+/* ── Paiement : plein écran, champs confortables, bouton collant ── */
+@media(max-width:700px){
+  #checkoutModal{align-items:flex-end!important;padding:0!important}
+  #checkoutModal .checkout-panel{width:100%!important;max-width:none!important;height:100dvh!important;max-height:100dvh!important;border-radius:0!important;border:0!important;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 0!important;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+  #checkoutModal:not(.open) .checkout-panel{transform:translateY(100%)!important}
+  #checkoutModal .checkout-head{position:sticky;top:0;z-index:3;background:var(--surface);padding:calc(12px + env(safe-area-inset-top,0px)) 0 10px;margin-top:calc(-12px - env(safe-area-inset-top,0px));border-bottom:1px solid var(--line)}
+  #checkoutModal #checkoutClose{min-width:44px;min-height:44px}
+  #checkoutModal .form input,#checkoutModal .form select{width:100%;min-height:50px;font-size:16px!important;border-radius:12px!important;padding:0 14px!important}
+  #checkoutModal .form label{display:block;font-size:12px;margin:12px 0 5px}
+  #checkoutModal .send{position:sticky;bottom:0;display:block;width:calc(100% + 32px);margin:14px -16px 0!important;min-height:58px;border-radius:0!important;font-size:15px;padding-bottom:env(safe-area-inset-bottom,0px)}
+  #checkoutModal #msg{padding:10px 0 calc(70px + env(safe-area-inset-bottom,0px));font-size:13px}
+}
+
+/* ── Compte client ── */
+@media(max-width:700px){
+  .account-overlay{align-items:flex-end!important;padding:0!important}
+  .account-overlay .account-panel{width:100%!important;max-height:96dvh!important;border-radius:24px 24px 0 0!important;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px))!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+  .account-overlay:not(.open) .account-panel{transform:translateY(100%)!important}
+  .account-panel input{min-height:50px;font-size:16px!important;border-radius:12px!important;padding:0 14px!important;width:100%}
+  .account-tabs button{min-height:46px}
+  #accountClose{min-width:44px;min-height:44px}
+  .loyalty-promo-card{max-height:92dvh;overflow:auto;-webkit-overflow-scrolling:touch}
+  .loyalty-promo-close{width:44px!important;height:44px!important}
+}
+
+/* ── Engagements, remerciements, pied de page ── */
+.values{gap:12px!important}
+.values div{border:1px solid var(--line);border-radius:18px;background:var(--surface);padding:20px 16px!important}
+.social-links a{width:50px!important;height:50px!important}
+@media(max-width:820px){footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}}
+
+/* ── Bouton panier flottant (à portée de pouce) ── */
+.fab-cart{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:30;display:none;align-items:center;gap:10px;min-height:54px;padding:0 18px 0 16px;border:1px solid rgba(255,239,205,.45);border-radius:999px;background:linear-gradient(135deg,#ecd08c,#b8893a);color:#1a1208;font:700 14px "DM Sans",system-ui,sans-serif;letter-spacing:.02em;box-shadow:0 14px 34px rgba(18,11,16,.35);-webkit-tap-highlight-color:transparent}
+.fab-cart svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.fab-cart b{min-width:24px;height:24px;padding:0 6px;border-radius:12px;background:#1a1208;color:#ecd08c;display:grid;place-items:center;font-size:12px}
+.fab-cart:active{transform:translateX(-50%) scale(.97)}
+@media(max-width:820px){
+  .fab-cart:not([hidden]){display:inline-flex}
+  #cartToast{bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}
+}
+html:has(#drawer.open,#sizeModal.open,#checkoutModal.open,#accountModal.open,#loyaltyPromo.show,#adminPanel.active) .fab-cart{display:none!important}
+
+</style>
+<script id="anou-store-v2-js">
+/* Anou Store · boutique v2 : ergonomie mobile */
+(function(){
+  var $=function(i){return document.getElementById(i);};
+  var root=document.documentElement;
+
+  /* 1. Hauteur de l'en-tête (pour la barre de recherche collante) */
+  var hdr=document.querySelector('body>header');
+  function setH(){if(hdr)root.style.setProperty('--hdr-h',hdr.offsetHeight+'px');}
+  setH(); window.addEventListener('resize',setH); window.addEventListener('orientationchange',setH);
+  if(window.ResizeObserver&&hdr){new ResizeObserver(setH).observe(hdr);}
+
+  /* 2. Barre catalogue : recherche + filtres groupés, cachée en descendant */
+  var tools=document.querySelector('.catalog-tools'), filters=$('filters');
+  if(tools&&filters&&!document.querySelector('.catalog-bar')){
+    var bar=document.createElement('div'); bar.className='catalog-bar';
+    tools.parentNode.insertBefore(bar,tools); bar.appendChild(tools); bar.appendChild(filters);
+    var last=window.scrollY||0;
+    window.addEventListener('scroll',function(){
+      var y=window.scrollY||0, dy=y-last;
+      if(Math.abs(dy)>8){bar.classList.toggle('is-hidden',dy>0&&y>420); last=y;}
+    },{passive:true});
+    bar.addEventListener('focusin',function(){bar.classList.remove('is-hidden');});
+  }
+  var search=$('productSearch');
+  if(search){search.setAttribute('enterkeyhint','search');search.setAttribute('inputmode','search');search.setAttribute('autocapitalize','off');search.setAttribute('autocorrect','off');}
+
+  /* 3. Cartes : prix « dès … » et décodage d'image asynchrone */
+  var cur=(typeof CUR!=='undefined'&&CUR)?CUR:'DA';
+  function decorate(){
+    var g=$('grid'); if(!g||typeof P==='undefined')return;
+    g.querySelectorAll('.card:not([data-v2])').forEach(function(c){
+      c.setAttribute('data-v2','1');
+      var img=c.querySelector('img'); if(img){img.decoding='async';}
+      var id=+c.getAttribute('data-product');
+      var p=P.filter(function(x){return +x.id===id;})[0];
+      if(!p||!p.prices)return;
+      var vals=Object.keys(p.prices).map(function(k){return +p.prices[k];}).filter(function(v){return v>0;});
+      if(!vals.length)return;
+      var min=Math.min.apply(null,vals);
+      var d=document.createElement('div'); d.className='card-price';
+      d.innerHTML='<small>Dès</small> '+min.toLocaleString('fr-FR')+' '+cur;
+      var btn=c.querySelector('.select-size'); c.insertBefore(d,btn);
+    });
+  }
+  if($('grid')){new MutationObserver(decorate).observe($('grid'),{childList:true}); decorate();}
+
+  /* 4. Bouton panier flottant */
+  var openBtn=$('open'), count=$('count');
+  if(openBtn&&count&&!$('fabCart')){
+    var fab=document.createElement('button'); fab.type='button'; fab.id='fabCart'; fab.className='fab-cart'; fab.hidden=true;
+    fab.setAttribute('aria-label','Voir mon panier');
+    fab.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span>Voir mon panier</span><b id="fabCount">0</b>';
+    document.body.appendChild(fab);
+    fab.addEventListener('click',function(){openBtn.click();});
+    var sync=function(){var n=parseInt((count.textContent||'').replace(/\D/g,''),10)||0; $('fabCount').textContent=n; fab.hidden=n<1;};
+    new MutationObserver(sync).observe(count,{childList:true,characterData:true,subtree:true,attributes:true}); sync();
+  }
+
+  /* 5. Fiche produit : bouton fermer rond + glisser vers le bas pour fermer */
+  var sm=$('sizeModal'), panel=sm&&sm.querySelector('.size-panel'), sc=$('sizeClose');
+  if(panel&&sc&&!panel.querySelector('.sheet-x')){
+    var x=document.createElement('button'); x.type='button'; x.className='sheet-x'; x.setAttribute('aria-label','Fermer'); x.textContent='×';
+    x.addEventListener('click',function(){sc.click();}); panel.insertBefore(x,panel.firstChild);
+    var y0=null;
+    panel.addEventListener('touchstart',function(e){y0=(panel.scrollTop<=0&&e.touches.length===1)?e.touches[0].clientY:null;},{passive:true});
+    panel.addEventListener('touchend',function(e){
+      if(y0===null)return; var dy=e.changedTouches[0].clientY-y0; y0=null;
+      if(dy>110&&window.innerWidth<=700){sc.click();}
+    },{passive:true});
+  }
+
+  /* 6. Claviers adaptés dans le formulaire de commande */
+  var set=function(id,a){var e=$(id); if(!e)return; for(var k in a){e.setAttribute(k,a[k]);}};
+  set('name',{autocapitalize:'words',enterkeyhint:'next'});
+  set('phone',{inputmode:'tel',enterkeyhint:'next'});
+  set('addr',{autocapitalize:'sentences',enterkeyhint:'done'});
+  set('accountEmail',{inputmode:'email',autocapitalize:'off',autocorrect:'off'});
+
+  /* 7. Interrupteur de thème (boutique) : rôle switch + vibration */
+  var tg=$('themeToggle');
+  function swState(){
+    if(!tg)return; var dark=root.getAttribute('data-theme')==='dark';
+    tg.setAttribute('role','switch'); tg.setAttribute('aria-checked',dark?'true':'false');
+    tg.setAttribute('aria-label','Mode sombre'); tg.setAttribute('title',dark?'Mode sombre activé':'Mode clair activé');
+  }
+  if(tg){tg.addEventListener('click',function(){if(navigator.vibrate){try{navigator.vibrate(8);}catch(e){}}});}
+
+  /* 8. Barre d'état du navigateur : couleur de l'en-tête selon le thème (noir bordeaux en administration) */
+  function themeColor(){
+    var admin=document.querySelector('#adminPanel.active'), dark=root.getAttribute('data-theme')==='dark';
+    var m=document.querySelector('meta[name="theme-color"]');
+    if(!m){m=document.createElement('meta'); m.name='theme-color'; document.head.appendChild(m);}
+    m.content=admin?'#120b10':(dark?'#0f0b0d':'#faf6ef');
+    swState();
+  }
+  new MutationObserver(themeColor).observe(root,{attributes:true,attributeFilter:['data-theme']});
+  var ap=$('adminPanel'); if(ap){new MutationObserver(themeColor).observe(ap,{attributes:true,attributeFilter:['class']});}
+  window.addEventListener('hashchange',function(){setTimeout(themeColor,60);});
+  themeColor();
+  [['apple-mobile-web-app-capable','yes'],['mobile-web-app-capable','yes'],['apple-mobile-web-app-status-bar-style','default']].forEach(function(a){
+    if(!document.querySelector('meta[name="'+a[0]+'"]')){var m=document.createElement('meta'); m.name=a[0]; m.content=a[1]; document.head.appendChild(m);}
+  });
+})();
+
+</script>
+<style>#accountMessage:empty{display:none!important}</style>
 </body></html>
