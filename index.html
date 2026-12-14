@@ -2198,4 +2198,274 @@ input,select,textarea{font-size:16px;}
   #adminPanel .admin-nav button{min-height:42px;padding:10px 15px;border-radius:11px}
 }
 </style>
+<style id="anou-admin-v2">
+/* ═══ Anou Store · back-office v2 — compact, tactile, iOS / Android ═══ */
+html:has(#adminPanel.active){padding-top:0!important;padding-bottom:0!important}
+html:has(#adminPanel.active) body{background:#f4f1eb}
+:root[data-theme="dark"]{color-scheme:dark}
+:root[data-theme="dark"]:has(#adminPanel.active) body{background:#111316}
+#adminPanel{--a-pad:clamp(10px,3vw,24px);--a-gold:#b98a4b;--a-gold-soft:rgba(185,138,75,.16);--a-red:#b4443f;--a-r:14px;-webkit-tap-highlight-color:transparent}
+:root[data-theme="dark"] #adminPanel{--a-gold:#d9b36c;--a-gold-soft:rgba(217,179,108,.17);--a-red:#ff9d96}
+#adminPanel.active{display:block!important}
+#adminPanel{max-width:1100px!important;margin:0 auto!important;padding:0 var(--a-pad) 28px!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;overflow:visible!important;min-height:100dvh;font-size:14px!important}
+#adminPanel button,#adminPanel select,#adminPanel input,#adminPanel summary{touch-action:manipulation}
+#adminPanel :focus-visible{outline:2px solid var(--a-gold)!important;outline-offset:2px!important}
+#adminPanel p:empty{display:none!important}
+#adminPanel .admin-error{margin:6px 0!important;font-size:13px!important}
+
+/* Barre du haut : fine, collante, compatible encoche */
+#adminPanel>.admin-top.admin-top-compact{position:sticky!important;top:0;z-index:50;display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:space-between!important;gap:10px;margin:0 calc(-1 * var(--a-pad))!important;padding:calc(8px + env(safe-area-inset-top,0px)) var(--a-pad) 8px!important;min-height:52px;background:color-mix(in srgb,var(--admin-bg) 86%,transparent)!important;-webkit-backdrop-filter:saturate(1.5) blur(16px);backdrop-filter:saturate(1.5) blur(16px);border:0!important;border-bottom:1px solid var(--admin-line)!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important}
+#adminPanel>.admin-top.admin-top-compact::after{display:none!important}
+#adminPanel>.admin-top.admin-top-compact .tag{margin:0!important;color:var(--admin-ink)!important;font-size:11px!important;font-weight:700;letter-spacing:.18em!important}
+#adminPanel>.admin-top.admin-top-compact .tag span{color:var(--a-gold)!important}
+#adminPanel .admin-head-actions{display:flex!important;align-items:center;gap:12px;width:auto!important;flex:none}
+#adminPanel .admin-icon-action{width:40px!important;height:40px!important;border-radius:50%!important}
+#adminPanel .admin-icon-action svg{width:19px!important;height:19px!important}
+
+/* Interrupteur thème : style iOS, bouton rond avec soleil / lune */
+#adminPanel #adminThemeToggle.theme-toggle{position:relative!important;flex:none;width:58px!important;min-width:58px!important;height:32px!important;min-height:32px!important;padding:0!important;border-radius:999px!important;border:1px solid color-mix(in srgb,var(--a-gold) 55%,transparent)!important;background:linear-gradient(180deg,#e6dcc8,#f4eddf)!important;box-shadow:inset 0 1px 3px rgba(60,40,10,.2)!important;overflow:visible!important;cursor:pointer;transition:background .3s ease,border-color .3s ease!important}
+:root[data-theme="dark"] #adminPanel #adminThemeToggle.theme-toggle{background:linear-gradient(180deg,#171b20,#2a3038)!important;border-color:#8d7448!important;box-shadow:inset 0 1px 4px rgba(0,0,0,.6)!important}
+#adminPanel #adminThemeToggle::after{content:"";position:absolute;inset:-7px -5px}
+#adminPanel #adminThemeToggle .theme-track-icon{display:none!important}
+#adminPanel #adminThemeToggle .theme-knob{position:absolute!important;top:3px!important;left:3px!important;width:24px!important;height:24px!important;border-radius:50%!important;border:0!important;transform:translateX(0)!important;background:#fffdf8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b98a4b' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='4' fill='%23f3c15c'/%3E%3Cpath d='M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4'/%3E%3C/svg%3E") center/17px no-repeat!important;box-shadow:0 2px 6px rgba(40,25,5,.35),0 0 0 .5px rgba(0,0,0,.1)!important;transition:transform .32s cubic-bezier(.3,1.35,.5,1),background-color .3s ease!important}
+:root[data-theme="dark"] #adminPanel #adminThemeToggle .theme-knob{transform:translateX(26px)!important;background:#2b3038 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z' fill='%23e8d3a2'/%3E%3C/svg%3E") center/15px no-repeat!important;box-shadow:0 2px 6px rgba(0,0,0,.6),0 0 0 .5px rgba(255,255,255,.12)!important}
+#adminPanel #adminThemeToggle:active .theme-knob{width:28px!important}
+:root[data-theme="dark"] #adminPanel #adminThemeToggle:active .theme-knob{transform:translateX(22px)!important}
+@media (prefers-reduced-motion:reduce){#adminPanel #adminThemeToggle,#adminPanel #adminThemeToggle .theme-knob{transition:none!important}}
+
+/* Indicateurs compacts */
+#adminPanel #adminOrdersBox .admin-stats-drawer{margin:10px 0 8px!important;border-radius:var(--a-r)!important;box-shadow:none!important}
+#adminPanel .admin-stats-grabber{min-height:42px!important;padding:0 12px!important;font-size:12px!important;gap:8px!important}
+#adminPanel #adminOrdersBox .admin-stats{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;width:100%!important;max-width:100%!important;overflow:hidden!important;padding:0 10px!important;margin:0!important;scroll-snap-type:none!important}
+#adminPanel #adminOrdersBox .admin-stats-drawer.is-open .admin-stats{padding:0 10px 10px!important;max-height:320px!important}
+#adminPanel #adminOrdersBox .admin-stat{flex:none!important;width:auto!important;min-width:0!important;min-height:0!important;display:block!important;padding:10px 12px!important;border-radius:12px!important;background:var(--admin-bg)!important;box-shadow:none!important}
+#adminPanel #adminOrdersBox .admin-stat::before,#adminPanel #adminOrdersBox .admin-stat::after{display:none!important}
+#adminPanel #adminOrdersBox .admin-stat span{display:block;min-height:0!important;font-size:11px!important;letter-spacing:.04em!important}
+#adminPanel #adminOrdersBox .admin-stat b{font-family:"Manrope",system-ui,sans-serif!important;font-size:20px!important;margin-top:2px}
+
+/* Onglets */
+#adminPanel #adminOrdersBox .admin-nav button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#adminPanel #adminOrdersBox .admin-nav button{position:relative;display:flex!important;align-items:center;justify-content:center;touch-action:manipulation}
+#adminPanel #adminOrdersBox .admin-nav .nav-badge{position:absolute;top:4px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--a-red);color:#fff;font-size:11px;font-weight:700;line-height:18px;text-align:center}
+#adminPanel #adminOrdersBox .admin-nav .nav-badge[hidden]{display:none}
+
+/* Panneaux, en-têtes, boutons Actualiser */
+#adminPanel .admin-tab-panel>.admin-top{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;margin:0 0 8px!important;padding:0!important;border:0!important}
+#adminPanel .admin-tab-panel>.admin-top h3{font-size:22px!important;margin:0!important;line-height:1.15}
+#adminPanel .admin-tab-panel>.admin-top p{margin:2px 0 0!important;font-size:12px!important;line-height:1.35}
+#adminPanel .admin-refresh{display:inline-flex!important;align-items:center;justify-content:center;gap:7px;flex:none;width:40px!important;height:40px!important;min-height:40px!important;padding:0!important;border-radius:50%!important}
+#adminPanel .admin-refresh svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#adminPanel .admin-refresh span{display:none}
+#adminPanel .admin-action{min-height:44px;font-size:13px!important}
+
+/* Formulaire parfum dans un volet repliable */
+#productFormWrap{margin:6px 0 12px;border:1px solid var(--admin-line);border-radius:var(--a-r);background:var(--admin-card);overflow:hidden}
+#productFormWrap>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;min-height:48px;padding:0 14px;font-weight:700;font-size:14px;color:var(--admin-ink);cursor:pointer}
+#productFormWrap>summary::-webkit-details-marker{display:none}
+#productFormWrap>summary svg{width:20px;height:20px;fill:none;stroke:var(--a-gold);stroke-width:2.2;stroke-linecap:round;transition:transform .2s}
+#productFormWrap[open]>summary svg{transform:rotate(45deg)}
+#productFormWrap[open]>summary{border-bottom:1px solid var(--admin-line)}
+#productFormWrap .product-admin-form{border:0!important;margin:0!important;padding:12px 12px 14px!important;background:transparent!important;border-radius:0!important}
+#adminPanel .product-admin-form h4{margin:10px 0 6px!important;font-size:16px!important}
+#adminPanel .product-form-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+#adminPanel .product-form-grid label:has(#productName),#adminPanel .product-form-grid label:has(#productFamily),#adminPanel .product-form-grid label:has(#productTop),#adminPanel .product-form-grid label:has(#productHeart),#adminPanel .product-form-grid label:has(#productBase),#adminPanel .product-form-grid label:has(#productImageUrl),#adminPanel .product-form-grid label:has(#productImageFile){grid-column:1/-1!important}
+#adminPanel .product-price-grid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important}
+#adminPanel .product-form-grid label,#adminPanel .product-price-grid label{font-size:12px!important;gap:4px!important}
+#adminPanel .product-form-grid input[type="color"]{padding:3px!important}
+#adminPanel .product-form-actions{display:grid!important;grid-template-columns:1fr!important;gap:8px!important}
+#adminPanel .product-form-actions button{min-height:48px!important;font-size:14px!important}
+
+/* Connexion */
+#adminPanel #adminLoginBox{max-width:420px!important;margin:10vh auto 0!important;padding:20px!important}
+#adminPanel #adminLoginBox input{min-height:48px!important}
+
+/* ── Mobile (≤ 820 px) : cartes + barre d'onglets en bas ── */
+@media (max-width:820px){
+  #adminPanel{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))!important}
+  #adminPanel input,#adminPanel select,#adminPanel textarea{font-size:16px!important;min-height:46px!important;border-radius:11px!important}
+  #adminPanel input[type="color"]{min-height:46px!important}
+  #adminPanel #adminOrdersBox .admin-nav{position:fixed!important;left:0;right:0;bottom:0;top:auto!important;z-index:60;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:2px!important;width:auto!important;margin:0!important;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))!important;overflow:visible!important;background:color-mix(in srgb,var(--admin-card) 90%,transparent)!important;-webkit-backdrop-filter:saturate(1.6) blur(18px);backdrop-filter:saturate(1.6) blur(18px);border:0!important;border-top:1px solid var(--admin-line)!important;border-radius:0!important;box-shadow:0 -8px 28px rgba(0,0,0,.08)!important}
+  #adminPanel #adminOrdersBox .admin-nav button{flex-direction:column;gap:3px;min-width:0!important;min-height:54px!important;padding:6px 2px!important;border:0!important;border-radius:12px!important;background:transparent!important;box-shadow:none!important;color:var(--admin-muted)!important;font-size:11px!important;font-weight:600!important;line-height:1.1!important;white-space:nowrap!important}
+  #adminPanel #adminOrdersBox .admin-nav button.active{background:var(--a-gold-soft)!important;color:var(--admin-ink)!important;box-shadow:none!important}
+  #adminPanel #adminOrdersBox .admin-nav button.active svg{stroke:var(--a-gold)}
+  #adminPanel #adminOrdersBox .admin-box.admin-tab-panel{border:0!important;background:transparent!important;box-shadow:none!important;padding:0!important;margin:8px 0!important;border-radius:0!important}
+  #adminPanel .admin-tab-panel>.admin-top p{display:none!important}
+  #adminPanel #adminOrdersBox .admin-box.admin-tab-panel .admin-table-wrap{border:0!important;background:transparent!important;overflow:visible!important;border-radius:0!important}
+  #adminPanel #adminOrdersBox .admin-box.admin-tab-panel .admin-table{display:block!important;width:100%!important;min-width:0!important;border:0!important}
+  #adminPanel #adminOrdersBox .admin-box.admin-tab-panel .admin-table thead{display:none!important}
+  #adminPanel #adminOrdersBox .admin-box.admin-tab-panel .admin-table tbody{display:flex!important;flex-direction:column!important;gap:10px!important}
+  #adminPanel #adminOrdersBox .admin-box.admin-tab-panel .admin-table tbody tr{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:10px 12px!important;margin:0!important;padding:12px!important;min-width:0!important;border:1px solid var(--admin-line)!important;border-radius:var(--a-r)!important;background:var(--admin-card)!important;box-shadow:none!important}
+  #adminPanel #adminOrdersBox .admin-box.admin-tab-panel .admin-table tbody td{display:block!important;grid-column:auto!important;grid-row:auto!important;order:0;min-width:0!important;max-width:none!important;padding:0!important;border:0!important;font-size:13px!important;line-height:1.45!important;color:var(--admin-ink)!important;overflow-wrap:anywhere}
+  #adminPanel #adminOrdersBox .admin-box.admin-tab-panel .admin-table tbody td::before{content:attr(data-label)!important;display:block!important;margin:0 0 3px!important;font-size:10px!important;font-weight:700!important;letter-spacing:.08em!important;text-transform:uppercase!important;color:var(--admin-muted)!important}
+  #adminPanel #adminOrdersBox .admin-box.admin-tab-panel .admin-table tbody td[colspan]{grid-column:1/-1!important}
+  #adminPanel #adminOrdersBox .admin-box.admin-tab-panel .admin-table tbody td[colspan]::before{display:none!important}
+  #adminPanel #adminOrdersBox .admin-box.admin-tab-panel .admin-table select{width:100%!important;max-width:none!important;padding:0 10px!important}
+
+  /* Commandes */
+  #adminPanel #adminOrdersBox #adminTabOrders.admin-tab-panel .admin-table tbody td:nth-child(1){grid-column:1!important}
+  #adminPanel #adminOrdersBox #adminTabOrders.admin-tab-panel .admin-table tbody td:nth-child(1) b{font-size:15px}
+  #adminPanel #adminOrdersBox #adminTabOrders.admin-tab-panel .admin-table tbody td:nth-child(4){grid-column:2!important;text-align:right}
+  #adminPanel #adminOrdersBox #adminTabOrders.admin-tab-panel .admin-table tbody td:nth-child(2),#adminPanel #adminOrdersBox #adminTabOrders.admin-tab-panel .admin-table tbody td:nth-child(3),#adminPanel #adminOrdersBox #adminTabOrders.admin-tab-panel .admin-table tbody td:nth-child(5){grid-column:1/-1!important}
+  #adminPanel #adminOrdersBox #adminTabOrders.admin-tab-panel .admin-table tbody td:nth-child(6){grid-column:1!important}
+  #adminPanel #adminOrdersBox #adminTabOrders.admin-tab-panel .admin-table tbody td:nth-child(7){grid-column:2!important}
+  #adminPanel #adminOrdersBox #adminTabOrders.admin-tab-panel .admin-table tbody td:nth-child(8){grid-column:1/-1!important}
+  #adminPanel #adminOrdersBox #adminTabOrders.admin-tab-panel .admin-table tbody td:nth-child(1)::before,#adminPanel #adminOrdersBox #adminTabOrders.admin-tab-panel .admin-table tbody td:nth-child(8)::before{display:none!important}
+  #adminPanel #adminOrdersBox #adminTabOrders.admin-tab-panel .admin-table .order-delete{width:100%!important;min-height:42px!important;padding:0 12px!important;background:transparent!important;color:var(--a-red)!important;border:1px solid color-mix(in srgb,var(--a-red) 50%,transparent)!important;font-size:12px!important}
+
+  /* Catalogue */
+  #adminPanel #adminOrdersBox #adminTabCatalog.admin-tab-panel .admin-table tbody tr{grid-template-columns:60px minmax(0,1fr)!important;gap:4px 12px!important}
+  #adminPanel #adminOrdersBox #adminTabCatalog.admin-tab-panel .admin-table tbody td::before{display:none!important}
+  #adminPanel #adminOrdersBox #adminTabCatalog.admin-tab-panel .admin-table tbody td:nth-child(1){grid-column:1!important;grid-row:1/span 3!important}
+  #adminPanel #adminOrdersBox #adminTabCatalog.admin-tab-panel .admin-table tbody td:nth-child(2),#adminPanel #adminOrdersBox #adminTabCatalog.admin-tab-panel .admin-table tbody td:nth-child(3),#adminPanel #adminOrdersBox #adminTabCatalog.admin-tab-panel .admin-table tbody td:nth-child(4){grid-column:2!important}
+  #adminPanel #adminOrdersBox #adminTabCatalog.admin-tab-panel .admin-table tbody td:nth-child(2) b{font-size:15px!important}
+  #adminPanel #adminOrdersBox #adminTabCatalog.admin-tab-panel .admin-table tbody td:nth-child(5),#adminPanel #adminOrdersBox #adminTabCatalog.admin-tab-panel .admin-table tbody td:nth-child(6){grid-column:1/-1!important}
+  #adminPanel #adminOrdersBox #adminTabCatalog.admin-tab-panel .admin-table tbody td:nth-child(6){padding-top:8px!important;border-top:1px solid var(--admin-line)!important;margin-top:4px}
+  #adminPanel #adminOrdersBox #adminTabCatalog.admin-tab-panel .admin-product-thumb{width:60px!important;height:76px!important}
+  #adminPanel #adminOrdersBox #adminTabCatalog.admin-tab-panel .admin-product-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;width:100%!important}
+  #adminPanel #adminOrdersBox #adminTabCatalog.admin-tab-panel .admin-product-actions .admin-action{grid-column:auto!important;width:100%!important;min-width:0!important;min-height:44px!important;padding:6px 8px!important;font-size:13px!important;white-space:normal!important;line-height:1.2!important}
+
+  /* Clients */
+  #adminPanel #adminOrdersBox #adminTabCustomers.admin-tab-panel .admin-table tbody td:nth-child(1){grid-column:1/-1!important;order:1;font-size:15px!important}
+  #adminPanel #adminOrdersBox #adminTabCustomers.admin-tab-panel .admin-table tbody td:nth-child(1)::before{display:none!important}
+  #adminPanel #adminOrdersBox #adminTabCustomers.admin-tab-panel .admin-table tbody td:nth-child(2){grid-column:1!important;order:2}
+  #adminPanel #adminOrdersBox #adminTabCustomers.admin-tab-panel .admin-table tbody td:nth-child(4){grid-column:2!important;order:3}
+  #adminPanel #adminOrdersBox #adminTabCustomers.admin-tab-panel .admin-table tbody td:nth-child(3){grid-column:1/-1!important;order:4}
+  #adminPanel #adminOrdersBox #adminTabCustomers.admin-tab-panel .admin-table tbody td:nth-child(5){grid-column:1/-1!important;order:5}
+  #adminPanel #adminOrdersBox #adminTabCustomers.admin-tab-panel .admin-table tbody td:nth-child(6){grid-column:1/-1!important;order:6;font-size:12px!important;color:var(--admin-muted)!important}
+  #adminPanel #adminOrdersBox #adminTabCustomers.admin-tab-panel .admin-loyalty-wrap{min-width:0!important;width:100%!important}
+  #adminPanel #adminOrdersBox #adminTabCustomers.admin-tab-panel .admin-loyalty-stamps{grid-template-columns:repeat(10,minmax(0,1fr))!important}
+  #adminPanel #adminOrdersBox #adminTabCustomers.admin-tab-panel .admin-loyalty-stamp{width:100%!important;height:auto!important;aspect-ratio:1}
+  #adminPanel #adminOrdersBox #adminTabCustomers.admin-tab-panel .admin-loyalty-actions button{width:44px!important;height:40px!important;min-height:40px!important}
+
+  /* Fidélité & cadeaux */
+  #adminPanel #adminOrdersBox #adminTabRewards.admin-tab-panel .admin-table tbody td:nth-child(1){grid-column:1/-1!important;order:1;font-size:15px!important}
+  #adminPanel #adminOrdersBox #adminTabRewards.admin-tab-panel .admin-table tbody td:nth-child(1)::before{display:none!important}
+  #adminPanel #adminOrdersBox #adminTabRewards.admin-tab-panel .admin-table tbody td:nth-child(2){grid-column:1!important;order:2}
+  #adminPanel #adminOrdersBox #adminTabRewards.admin-tab-panel .admin-table tbody td:nth-child(5){grid-column:2!important;order:3}
+  #adminPanel #adminOrdersBox #adminTabRewards.admin-tab-panel .admin-table tbody td:nth-child(3){grid-column:1/-1!important;order:4}
+  #adminPanel #adminOrdersBox #adminTabRewards.admin-tab-panel .admin-table tbody td:nth-child(4){grid-column:1/-1!important;order:5}
+  #adminPanel #adminOrdersBox #adminTabRewards.admin-tab-panel .admin-table tbody td:nth-child(6){grid-column:1/-1!important;order:6}
+  #adminPanel #adminOrdersBox #adminTabRewards.admin-tab-panel .admin-reward-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;width:100%}
+  #adminPanel #adminOrdersBox #adminTabRewards.admin-tab-panel .admin-reward-actions .admin-action{min-height:44px!important;width:100%!important}
+}
+@media (max-width:360px){#adminPanel .product-price-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+
+/* ── Tablette / ordinateur (≥ 821 px) ── */
+@media (min-width:821px){
+  #adminPanel #adminOrdersBox .admin-nav{position:static!important;display:flex!important;gap:4px!important;width:fit-content!important;margin:10px 0 12px!important;padding:4px!important;overflow:visible!important;background:var(--admin-card)!important;border:1px solid var(--admin-line)!important;border-radius:14px!important}
+  #adminPanel #adminOrdersBox .admin-nav button{flex-direction:row;gap:8px;min-height:38px!important;padding:0 16px!important;border:0!important;border-radius:10px!important;background:transparent!important;box-shadow:none!important;color:var(--admin-muted)!important;font-size:13px!important;font-weight:600!important}
+  #adminPanel #adminOrdersBox .admin-nav button.active{background:var(--a-gold-soft)!important;color:var(--admin-ink)!important}
+  #adminPanel #adminOrdersBox .admin-nav .nav-badge{position:static;margin-left:2px}
+  #adminPanel #adminOrdersBox .admin-stats{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+  #adminPanel #adminOrdersBox .admin-box.admin-tab-panel{border-radius:var(--a-r)!important;padding:16px!important}
+  #adminPanel #adminOrdersBox .admin-box.admin-tab-panel .admin-table{display:table!important;min-width:760px!important}
+  #adminPanel #adminOrdersBox .admin-box.admin-tab-panel .admin-table thead{display:table-header-group!important}
+  #adminPanel #adminOrdersBox .admin-box.admin-tab-panel .admin-table tbody{display:table-row-group!important}
+  #adminPanel #adminOrdersBox .admin-box.admin-tab-panel .admin-table tbody tr{display:table-row!important;padding:0!important;border:0!important;background:transparent!important}
+  #adminPanel #adminOrdersBox .admin-box.admin-tab-panel .admin-table tbody td{display:table-cell!important;padding:11px 10px!important;font-size:13px!important;border-bottom:1px solid var(--admin-line)!important}
+  #adminPanel #adminOrdersBox .admin-box.admin-tab-panel .admin-table tbody td::before{display:none!important}
+  #adminPanel #adminOrdersBox .admin-box.admin-tab-panel .admin-table th{padding:11px 10px!important;font-size:11px!important}
+  #adminPanel #adminOrdersBox .admin-box.admin-tab-panel .admin-table-wrap{overflow-x:auto!important}
+  #adminPanel .admin-refresh{width:auto!important;border-radius:11px!important;padding:0 14px!important}
+  #adminPanel .admin-refresh span{display:inline}
+  #adminPanel .admin-tab-panel>.admin-top p{display:block}
+  #adminPanel .product-form-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  #adminPanel .product-form-actions{grid-template-columns:repeat(2,minmax(0,max-content))!important}
+  #adminPanel .product-form-actions button{min-width:200px}
+  #adminPanel input,#adminPanel select{min-height:40px!important;font-size:14px!important}
+  #adminPanel #adminOrdersBox #adminTabCatalog.admin-tab-panel .admin-product-actions{display:flex!important;flex-wrap:wrap!important;gap:6px!important}
+  #adminPanel #adminOrdersBox #adminTabCatalog.admin-tab-panel .admin-product-actions .admin-action{min-height:36px!important;font-size:12px!important}
+}
+@media (prefers-reduced-motion:reduce){#productFormWrap>summary svg{transition:none}}
+
+</style>
+<script id="anou-admin-v2-js">
+/* Anou Store · back-office v2 : ergonomie mobile */
+(function(){
+  var root=document.documentElement;
+  function $(id){return document.getElementById(id);}
+
+  /* 1. Onglets : icônes + libellés courts (barre du bas sur mobile) */
+  var icons={
+    catalog:'<path d="M9 3h6v3H9z"/><path d="M8 6h8l1 3v10a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V9z"/>',
+    orders:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
+    customers:'<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M17 14.5c2.4.2 4 2.2 4 5.5"/>',
+    rewards:'<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M5 12v8h14v-8M12 8C9.5 8 8 7 8 5.5S9.5 3 12 8zM12 8c2.5 0 4-1 4-2.5S14.5 3 12 8z"/>'
+  };
+  var shorts={catalog:'Catalogue',orders:'Commandes',customers:'Clients',rewards:'Fidélité'};
+  var nav=document.querySelector('#adminPanel .admin-nav');
+  if(nav){
+    nav.setAttribute('role','tablist');
+    nav.querySelectorAll('[data-admin-tab]').forEach(function(b){
+      if(b.dataset.v2)return; b.dataset.v2='1';
+      var k=b.dataset.adminTab, full=b.textContent.trim();
+      b.setAttribute('role','tab'); b.setAttribute('aria-label',full);
+      b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+(icons[k]||'')+'</svg><span>'+(shorts[k]||full)+'</span>';
+      b.setAttribute('aria-selected',b.classList.contains('active')?'true':'false');
+      new MutationObserver(function(){b.setAttribute('aria-selected',b.classList.contains('active')?'true':'false');}).observe(b,{attributes:true,attributeFilter:['class']});
+      b.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'});});
+    });
+    /* pastille « à traiter » sur l'onglet Commandes */
+    var ordersTab=nav.querySelector('[data-admin-tab="orders"]'), pending=$('statPending');
+    if(ordersTab&&pending){
+      var badge=document.createElement('span'); badge.className='nav-badge'; badge.hidden=true; ordersTab.appendChild(badge);
+      var upd=function(){var n=parseInt((pending.textContent||'').replace(/\D/g,''),10); if(n>0){badge.textContent=n>99?'99+':n; badge.hidden=false;}else{badge.hidden=true;}};
+      new MutationObserver(upd).observe(pending,{childList:true,characterData:true,subtree:true}); upd();
+    }
+  }
+
+  /* 2. Boutons « Actualiser » : icône seule sur mobile */
+  ['refreshProducts','refreshOrders','refreshCustomers','refreshRewards'].forEach(function(id){
+    var b=$(id); if(!b)return;
+    b.classList.add('admin-refresh'); b.setAttribute('aria-label','Actualiser'); b.setAttribute('title','Actualiser');
+    b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg><span>Actualiser</span>';
+  });
+
+  /* 3. Formulaire parfum : volet repliable, s'ouvre tout seul en modification */
+  var form=$('productForm'), save=$('saveProduct'), cancel=$('cancelProductEdit');
+  if(form&&cancel&&!$('productFormWrap')){
+    var d=document.createElement('details'); d.id='productFormWrap';
+    var s=document.createElement('summary');
+    s.innerHTML='<span id="productFormTitle">Ajouter un parfum</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+    form.parentNode.insertBefore(d,form); d.appendChild(s); d.appendChild(form);
+    var was=false;
+    var sync=function(){
+      var editing=cancel.style.display&&cancel.style.display!=='none';
+      $('productFormTitle').textContent=editing?'Modifier le parfum':'Ajouter un parfum';
+      if(editing&&!d.open){d.open=true; setTimeout(function(){d.scrollIntoView({behavior:'smooth',block:'start'});},60);}
+      if(!editing&&was){d.open=false;}
+      was=!!editing;
+    };
+    new MutationObserver(sync).observe(cancel,{attributes:true,attributeFilter:['style']});
+  }
+
+  /* 4. Claviers mobiles adaptés */
+  ['productPrice30','productPrice50','productPrice80','productPrice100'].forEach(function(id){var e=$(id); if(e){e.setAttribute('inputmode','numeric');}});
+  var u=$('productImageUrl'); if(u){u.setAttribute('inputmode','url'); u.setAttribute('autocapitalize','off');}
+  var em=$('adminEmail'); if(em){em.setAttribute('inputmode','email'); em.setAttribute('autocapitalize','off'); em.setAttribute('autocorrect','off');}
+
+  /* 5. Interrupteur de thème : rôle « switch », barre d'état, vibration, thème système */
+  var tg=$('adminThemeToggle');
+  function metaTheme(){
+    var dark=root.getAttribute('data-theme')==='dark';
+    var m=document.querySelector('meta[name="theme-color"]');
+    if(!m){m=document.createElement('meta'); m.name='theme-color'; document.head.appendChild(m);}
+    m.content=dark?'#111316':'#f4f1eb';
+    if(tg){
+      tg.setAttribute('role','switch'); tg.setAttribute('aria-checked',dark?'true':'false');
+      tg.setAttribute('aria-label','Mode sombre'); tg.setAttribute('title',dark?'Mode sombre activé':'Mode clair activé');
+    }
+  }
+  new MutationObserver(metaTheme).observe(root,{attributes:true,attributeFilter:['data-theme']});
+  metaTheme();
+  if(tg){tg.addEventListener('click',function(){if(navigator.vibrate){try{navigator.vibrate(8);}catch(e){}}});}
+  try{
+    var mq=window.matchMedia('(prefers-color-scheme: dark)');
+    var follow=function(e){var saved=null; try{saved=localStorage.getItem('anoustore-theme');}catch(_){}
+      if(saved!=='light'&&saved!=='dark'){root.setAttribute('data-theme',e.matches?'dark':'light');}};
+    if(mq.addEventListener){mq.addEventListener('change',follow);}
+  }catch(e){}
+})();
+
+</script>
 </body></html>
