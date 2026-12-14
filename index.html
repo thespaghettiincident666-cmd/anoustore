@@ -593,6 +593,90 @@ html,body,header,section,article,footer,main,nav,.product-card,.card,.modal,.pan
 @media(max-width:760px){#adminPanel{margin:14px 8px!important;padding:16px 12px!important;border-radius:19px!important}#adminPanel .admin-stat{flex:0 0 76%;min-width:210px;padding:16px!important}#adminPanel .admin-nav button{padding:10px 14px!important}#adminPanel .admin-box{padding:14px!important}#adminPanel .admin-table-wrap{border-radius:13px}}
 @media(prefers-reduced-motion:reduce){#adminPanel *{transition:none!important;scroll-behavior:auto!important}}
 </style>
+
+<style id="anou-admin-iphone-dashboard-redesign">
+/* Back-office only: polished neutral light theme with a fully readable dark theme. */
+#adminPanel{--admin-bg:#f4f1eb;--admin-card:#fffdf9;--admin-line:#e6dfd3;--admin-ink:#332f29;--admin-muted:#746d62;background:var(--admin-bg);color:var(--admin-ink);}
+#adminPanel .admin-head-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+#adminPanel .admin-theme-toggle{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:9px 14px;border:1px solid #c7a66d;border-radius:12px;background:var(--admin-card);color:var(--admin-ink);font:700 12px Manrope, sans-serif;cursor:pointer}
+#adminPanel .admin-theme-toggle:hover{background:#f0e7d8}
+#adminPanel .admin-stats-drawer{position:relative;margin:16px 0 20px;border:1px solid var(--admin-line);border-radius:17px;background:var(--admin-card);box-shadow:0 8px 24px rgba(30,24,15,.06);overflow:hidden}
+#adminPanel .admin-stats-grabber{width:100%;min-height:48px;display:flex;align-items:center;justify-content:center;gap:10px;padding:8px 14px;border:0;background:transparent;color:var(--admin-ink);cursor:pointer;font:700 12px Manrope,sans-serif;touch-action:pan-y}
+#adminPanel .grabber-line{width:30px;height:4px;border-radius:99px;background:#c6b99f;display:inline-block}
+#adminPanel .grabber-copy{letter-spacing:.02em}
+#adminPanel .grabber-chevron{font-size:18px;color:#a8864f;transition:transform .25s}
+#adminPanel .admin-stats{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px!important;max-height:0;opacity:0;overflow:hidden;padding:0 14px!important;margin:0!important;transition:max-height .35s ease,opacity .25s ease,padding .3s ease}
+#adminPanel .admin-stats-drawer.is-open .admin-stats{max-height:260px;opacity:1;padding:0 14px 14px!important}
+#adminPanel .admin-stats-drawer.is-open .grabber-chevron{transform:rotate(180deg)}
+#adminPanel .admin-stat{min-width:0!important;flex:initial!important;background:var(--admin-bg)!important;border:1px solid var(--admin-line)!important;padding:15px!important}
+#adminPanel .admin-stat span{display:block;color:var(--admin-muted)!important;font-size:10px!important;line-height:1.4}
+#adminPanel .admin-stat b{display:block;color:var(--admin-ink)!important;font-size:clamp(19px,2vw,26px)!important;overflow-wrap:anywhere}
+#adminPanel .admin-box,#adminPanel .product-admin-form{background:var(--admin-card)!important;border-color:var(--admin-line)!important;color:var(--admin-ink)!important}
+#adminPanel h2,#adminPanel h3,#adminPanel h4,#adminPanel .admin-table td b{color:var(--admin-ink)!important}
+#adminPanel p,#adminPanel small,#adminPanel .admin-muted{color:var(--admin-muted)!important}
+#adminPanel .admin-table-wrap{background:var(--admin-card)!important;border-color:var(--admin-line)!important}
+#adminPanel .admin-table th{background:var(--admin-bg)!important;color:var(--admin-muted)!important;border-color:var(--admin-line)!important}
+#adminPanel .admin-table td{color:var(--admin-ink)!important;border-color:var(--admin-line)!important}
+#adminPanel .admin-table td small{color:var(--admin-muted)!important}
+#adminPanel .admin-table tbody tr:hover{background:color-mix(in srgb,var(--admin-bg) 65%,var(--admin-card))!important}
+#adminPanel .admin-pill{background:var(--admin-bg)!important;color:#80602d!important;border-color:var(--admin-line)!important}
+#adminPanel input,#adminPanel select,#adminPanel textarea{background:var(--admin-bg)!important;color:var(--admin-ink)!important;border-color:var(--admin-line)!important}
+#adminPanel input::placeholder,#adminPanel textarea::placeholder{color:var(--admin-muted)!important;opacity:.8}
+#adminPanel label{color:var(--admin-ink)!important}
+#adminPanel .product-admin-form{padding:clamp(14px,2vw,22px)!important}
+#adminPanel .admin-product-thumb{mix-blend-mode:normal!important;filter:drop-shadow(0 3px 5px rgba(0,0,0,.12))!important}
+/* Restore dark mode throughout every back-office component, including product details. */
+:root[data-theme="dark"] #adminPanel{--admin-bg:#111316;--admin-card:#1b1f24;--admin-line:#343a42;--admin-ink:#f2eee7;--admin-muted:#b6b0a6;background:var(--admin-bg);color:var(--admin-ink);border-color:#343a42;box-shadow:0 18px 55px rgba(0,0,0,.28)}
+:root[data-theme="dark"] #adminPanel .admin-box,:root[data-theme="dark"] #adminPanel .product-admin-form,:root[data-theme="dark"] #adminPanel .admin-stats-drawer{background:var(--admin-card)!important;border-color:var(--admin-line)!important;color:var(--admin-ink)!important;box-shadow:0 8px 24px rgba(0,0,0,.2)!important}
+:root[data-theme="dark"] #adminPanel h2,:root[data-theme="dark"] #adminPanel h3,:root[data-theme="dark"] #adminPanel h4,:root[data-theme="dark"] #adminPanel label,:root[data-theme="dark"] #adminPanel .admin-table td,:root[data-theme="dark"] #adminPanel .admin-table td b{color:var(--admin-ink)!important}
+:root[data-theme="dark"] #adminPanel p,:root[data-theme="dark"] #adminPanel small,:root[data-theme="dark"] #adminPanel .admin-muted,:root[data-theme="dark"] #adminPanel .admin-table td small{color:var(--admin-muted)!important}
+:root[data-theme="dark"] #adminPanel .admin-stat{background:#242a30!important;border-color:var(--admin-line)!important}
+:root[data-theme="dark"] #adminPanel .admin-stat span{color:#c0b9ad!important}
+:root[data-theme="dark"] #adminPanel .admin-stat b{color:#fff8ec!important}
+:root[data-theme="dark"] #adminPanel .admin-stats-grabber,:root[data-theme="dark"] #adminPanel .admin-theme-toggle{background:#242a30!important;color:#f4eee4!important;border-color:#806b49!important}
+:root[data-theme="dark"] #adminPanel .admin-nav{background:var(--admin-bg)!important}
+:root[data-theme="dark"] #adminPanel .admin-nav button{background:#242a30!important;color:#d8d0c4!important;border-color:#3c424a!important}
+:root[data-theme="dark"] #adminPanel .admin-nav button.active{background:#4a3b27!important;color:#f4d9a5!important;border-color:#a88751!important}
+:root[data-theme="dark"] #adminPanel .admin-table-wrap{background:var(--admin-card)!important;border-color:var(--admin-line)!important}
+:root[data-theme="dark"] #adminPanel .admin-table th{background:#242a30!important;color:#c9c1b5!important;border-color:var(--admin-line)!important}
+:root[data-theme="dark"] #adminPanel .admin-table td{color:#eee8de!important;border-color:var(--admin-line)!important}
+:root[data-theme="dark"] #adminPanel .admin-table tbody tr,:root[data-theme="dark"] #adminPanel .admin-table tbody tr:hover{background:#1b1f24!important}
+:root[data-theme="dark"] #adminPanel .admin-pill{background:#302a20!important;color:#e8c98d!important;border-color:#665437!important}
+:root[data-theme="dark"] #adminPanel input,:root[data-theme="dark"] #adminPanel select,:root[data-theme="dark"] #adminPanel textarea{background:#121519!important;color:#f5f0e8!important;border-color:#414851!important;color-scheme:dark}
+:root[data-theme="dark"] #adminPanel input::placeholder,:root[data-theme="dark"] #adminPanel textarea::placeholder{color:#999184!important}
+:root[data-theme="dark"] #adminPanel .admin-btn-edit{background:#3a3328!important;color:#f2d9a8!important;border-color:#66543a!important}
+:root[data-theme="dark"] #adminPanel .admin-btn-stock{background:#20382c!important;color:#c2e6ca!important;border-color:#365d46!important}
+:root[data-theme="dark"] #adminPanel .admin-btn-toggle{background:#293442!important;color:#d2e0f1!important;border-color:#46576c!important}
+:root[data-theme="dark"] #adminPanel .admin-btn-danger{background:#452727!important;color:#ffd0cc!important;border-color:#77413d!important}
+:root[data-theme="dark"] #adminPanel .admin-product-thumb{background:transparent!important;mix-blend-mode:normal!important}
+@media(max-width:760px){
+ #adminPanel{margin:10px 5px!important;padding:12px 10px 28px!important;border-radius:18px!important}
+ #adminPanel>.admin-top{align-items:flex-start!important;flex-direction:row!important;flex-wrap:wrap!important;padding:12px 5px!important}
+ #adminPanel .admin-head-actions{width:100%;display:flex;justify-content:space-between}
+ #adminPanel .admin-theme-toggle{min-height:42px;flex:1}
+ #adminPanel .admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+ #adminPanel .admin-stat{padding:12px!important}
+ #adminPanel .admin-stat span{font-size:9px!important}
+ #adminPanel .admin-stat b{font-size:20px!important}
+ #adminPanel .admin-stats-drawer.is-open .admin-stats{max-height:420px}
+ #adminPanel .admin-nav{position:sticky;top:0;z-index:30;padding:8px 2px!important;background:var(--admin-bg)!important}
+ #adminPanel .admin-nav button{min-height:44px;padding:10px 13px!important;font-size:12px!important}
+ #adminPanel .admin-tab-panel>.admin-top{flex-direction:column!important;align-items:stretch!important}
+ #adminPanel .admin-tab-panel>.admin-top>.admin-action{width:100%;min-height:44px}
+ #adminPanel .admin-table tbody tr{background:var(--admin-card)!important;border-color:var(--admin-line)!important;box-shadow:0 4px 14px rgba(0,0,0,.06)!important}
+ #adminPanel .admin-table tbody td{font-size:13px!important;color:var(--admin-ink)!important;overflow-wrap:anywhere;word-break:normal}
+ #adminPanel .admin-table tbody td:before{color:var(--admin-muted)!important;font-size:9px!important}
+ #adminPanel .product-form-grid{grid-template-columns:1fr!important;gap:12px!important}
+ #adminPanel .product-price-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+ #adminPanel .product-form-grid input,#adminPanel .product-form-grid select,#adminPanel .product-price-grid input{min-height:46px!important;font-size:16px!important}
+ #adminPanel .product-form-actions{display:grid!important;grid-template-columns:1fr!important}
+ #adminPanel .product-form-actions button{width:100%;min-height:46px}
+ #adminPanel .admin-product-actions{gap:7px!important}
+ #adminPanel .admin-product-actions .admin-action{min-height:42px!important;font-size:12px!important}
+}
+@media(max-width:390px){#adminPanel .admin-stats{grid-template-columns:1fr 1fr!important}#adminPanel .admin-table tbody tr{grid-template-columns:1fr 1fr!important}}
+@media(prefers-reduced-motion:reduce){#adminPanel .admin-stats,#adminPanel .grabber-chevron{transition:none!important}}
+</style>
 </head>
 <body style="">
 <header>
@@ -751,7 +835,7 @@ html,body,header,section,article,footer,main,nav,.product-card,.card,.modal,.pan
 <div id="accountModal" class="account-overlay" aria-hidden="true"><section class="account-panel" role="dialog" aria-modal="true" aria-labelledby="accountTitle"><div class="account-head"><div><p class="tag">Anou Store · Espace client</p><h2 id="accountTitle">Mon compte</h2></div><button type="button" id="accountClose" aria-label="Fermer">×</button></div><div id="accountAuth"><div class="account-tabs"><button type="button" class="active" data-auth-mode="login">Connexion</button><button type="button" data-auth-mode="signup">Créer un compte</button></div><div id="accountSignupFields" hidden=""><label>Nom et prénom</label><input id="accountName" autocomplete="name" placeholder="Votre nom"><label>Téléphone</label><input id="accountPhone" type="tel" autocomplete="tel" placeholder="Votre numéro de téléphone"></div><label>Adresse e-mail</label><input id="accountEmail" type="email" autocomplete="email" placeholder="nom@exemple.com"><label>Mot de passe</label><input id="accountPassword" type="password" autocomplete="current-password" placeholder="Au moins 8 caractères"><button type="button" class="admin-action account-submit" id="accountSubmit">Se connecter</button><p id="accountMessage" class="admin-error" aria-live="polite">La connexion sera disponible après configuration du service de compte.</p><p class="admin-muted">Un compte permet de retrouver vos commandes et votre carte fidélité sur vos appareils.</p></div><div id="accountDashboard" hidden=""><div class="account-welcome"><div><b id="accountWelcomeName">Bienvenue</b><p id="accountWelcomeEmail" class="admin-muted"></p></div><button type="button" class="account-logout" id="accountLogout">Déconnexion</button></div><div class="loyalty-card"><div class="loyalty-top"><span>ANOU STORE</span><span>CARTE PRIVILÈGE</span></div><h3>Votre fidélité est récompensée</h3><p id="loyaltyStatus">0 commande passée sur 10</p><div class="loyalty-stamps" id="loyaltyStamps"></div><p class="loyalty-caption">10 commandes passées avec votre compte = 1 parfum gratuit au choix.</p></div><div id="rewardBox" class="reward-box" hidden=""><h3>🎁 Votre cadeau est disponible !</h3><p id="rewardIntro">Pour votre 10e commande, choisissez un parfum standard disponible. Votre sélection sera soumise à validation par Anou Store.</p><div id="rewardGallery" class="reward-gallery" aria-label="Parfums éligibles au cadeau"></div><button type="button" class="admin-action" id="claimReward" disabled>Soumettre mon choix</button><p id="rewardMessage" class="admin-error" aria-live="polite"></p></div><div class="account-orders"><h3>Mes commandes</h3><div id="customerOrders" class="admin-muted">Chargement…</div></div></div></section></div>
 
 <section id="adminPanel" aria-label="Administration Anou Store">
-  <div class="admin-top"><div><p class="tag">ANOU STORE · BACK-OFFICE</p><h2>Administration</h2><p class="admin-muted">Espace privé de gestion de la boutique · <a href="#boutique" onclick="location.hash='';return false;">Retour à la boutique</a></p></div><button type="button" class="admin-action" id="adminLogout" style="display:none">Déconnexion</button></div>
+  <div class="admin-top"><div><p class="tag">ANOU STORE · BACK-OFFICE</p><h2>Administration</h2><p class="admin-muted">Espace privé de gestion de la boutique · <a href="#boutique" onclick="location.hash='';return false;">Retour à la boutique</a></p></div><div class="admin-head-actions"><button type="button" class="admin-theme-toggle" id="adminThemeToggle" aria-label="Activer le mode sombre">☾ <span>Mode sombre</span></button><button type="button" class="admin-action" id="adminLogout" style="display:none">Déconnexion</button></div></div>
   <div class="admin-box admin-login" id="adminLoginBox">
     <h3>Connexion administrateur</h3>
     <p class="admin-muted">Utilise ton compte administrateur.</p>
@@ -761,12 +845,15 @@ html,body,header,section,article,footer,main,nav,.product-card,.card,.modal,.pan
     <p id="adminLoginMsg" class="admin-error"></p>
   </div>
   <div id="adminOrdersBox" style="display:none">
-    <div class="admin-stats">
-      <div class="admin-stat"><span>Commandes</span><b id="statOrders">—</b></div>
-      <div class="admin-stat"><span>À traiter</span><b id="statPending">—</b></div>
-      <div class="admin-stat"><span>À encaisser</span><b id="statCash">—</b></div>
-      <div class="admin-stat"><span>Chiffre d'affaires encaissé</span><b id="statRevenue">—</b></div>
-    </div>
+    <section class="admin-stats-drawer" id="adminStatsDrawer" aria-label="Indicateurs du tableau de bord">
+      <button type="button" class="admin-stats-grabber" id="adminStatsToggle" aria-expanded="false"><span class="grabber-line"></span><span class="grabber-copy">Tableau de bord · Voir les indicateurs</span><span class="grabber-chevron">⌄</span></button>
+      <div class="admin-stats">
+        <div class="admin-stat"><span>Commandes</span><b id="statOrders">—</b></div>
+        <div class="admin-stat"><span>À traiter</span><b id="statPending">—</b></div>
+        <div class="admin-stat"><span>À encaisser</span><b id="statCash">—</b></div>
+        <div class="admin-stat"><span>Chiffre d'affaires encaissé</span><b id="statRevenue">—</b></div>
+      </div>
+    </section>
     <div class="admin-nav">
       <button type="button" data-admin-tab="catalog">Catalogue</button>
       <button type="button" class="active" data-admin-tab="orders">Commandes</button>
@@ -839,16 +926,35 @@ html,body,header,section,article,footer,main,nav,.product-card,.card,.modal,.pan
     if(icon) icon.textContent = dark ? '☀' : '☾';
     if(label) label.textContent = dark ? 'Mode clair' : 'Mode sombre';
     if(button){ button.setAttribute('aria-label', dark ? 'Activer le thème clair' : 'Activer le thème sombre'); button.setAttribute('aria-pressed', dark ? 'true' : 'false'); }
+    var adminButton = document.getElementById('adminThemeToggle');
+    if(adminButton){ adminButton.innerHTML = dark ? '☀ <span>Mode clair</span>' : '☾ <span>Mode sombre</span>'; adminButton.setAttribute('aria-label', dark ? 'Activer le mode clair' : 'Activer le mode sombre'); }
   }
   document.addEventListener('DOMContentLoaded', function(){
     var button = document.getElementById('themeToggle');
-    if(button) button.addEventListener('click', function(){
+    function toggleTheme(){
       var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
       root.setAttribute('data-theme', next);
       try { localStorage.setItem('anoustore-theme', next); } catch(e) {}
       updateThemeButton();
-    });
+    }
+    if(button) button.addEventListener('click', toggleTheme);
+    var adminButton = document.getElementById('adminThemeToggle');
+    if(adminButton) adminButton.addEventListener('click', toggleTheme);
     updateThemeButton();
+  });
+})();
+// Panneau d'indicateurs façon volet de notifications : tirer vers le bas / replier vers le haut.
+(function(){
+  document.addEventListener('DOMContentLoaded',function(){
+    var drawer=document.getElementById('adminStatsDrawer');
+    var toggle=document.getElementById('adminStatsToggle');
+    if(!drawer||!toggle)return;
+    function setOpen(open){drawer.classList.toggle('is-open',open);toggle.setAttribute('aria-expanded',open?'true':'false');var copy=toggle.querySelector('.grabber-copy');if(copy)copy.textContent=open?'Tableau de bord · Masquer les indicateurs':'Tableau de bord · Voir les indicateurs';}
+    toggle.addEventListener('click',function(){setOpen(!drawer.classList.contains('is-open'));});
+    var startY=null;
+    toggle.addEventListener('touchstart',function(e){if(e.touches&&e.touches.length)startY=e.touches[0].clientY;},{passive:true});
+    toggle.addEventListener('touchend',function(e){if(startY===null||!e.changedTouches||!e.changedTouches.length)return;var delta=e.changedTouches[0].clientY-startY;if(Math.abs(delta)>22)setOpen(delta>0);startY=null;},{passive:true});
+    toggle.addEventListener('keydown',function(e){if(e.key==='ArrowDown')setOpen(true);if(e.key==='ArrowUp'||e.key==='Escape')setOpen(false);});
   });
 })();
 // CONFIGURATION SUPABASE ANOU STORE
@@ -998,7 +1104,7 @@ var P = [
  {id:138,n:"Valaya",g:"Femme",maison:"Parfums de Marly",y:"2023",f:"Floral musqué boisé",t:"aldéhydes, pêche blanche, bergamote",h:"fleur d’oranger, muguet, vétiver",b:"musc, ambrox, vanille, akigalawood",img:"",col:"#8a6b54",st:"#d9b36c",prices:{"30": 2000, "50": 3000, "80": 4000, "100": 5000}},
  {id:139,n:"Erba Gold",g:"Mixte",maison:"Xerjoff",y:"2022",f:"Fruité frais",t:"citron d’Amalfi, orange du Brésil, bergamote de Calabre, gingembre",h:"clou de girofle, pomme verte, cardamome, melon, poire",b:"ambre, vanille de Madagascar, musc, notes boisées",img:"",col:"#8a6b54",st:"#d9b36c",prices:{"30": 3000, "50": 4500, "80": 6000, "100": 7500}},
  {id:140,n:"Naxos",g:"Mixte",maison:"Xerjoff",y:"2015",f:"Ambré gourmand",t:"citron, bergamote, lavande",h:"miel, cannelle, jasmin, cashmeran",b:"tabac, fève tonka, vanille",img:"",col:"#8a6b54",st:"#d9b36c",prices:{"30": 2000, "50": 3000, "80": 4000, "100": 5000}},
- {id:141,n:"Casamorati 1888 x2",g:"Mixte",maison:"Xerjoff",y:"2013",f:"Floral épicé ambré",t:"coriandre, clou de girofle, poivre vert, safran",h:"rose, néroli, ylang-ylang",b:"ambre, bois de santal de Mysore, patchouli, bouleau",img:"",col:"#8a6b54",st:"#d9b36c",prices:{"30": 2000, "50": 3000, "80": 4000, "100": 5000}},
+ {id:141,n:"Casamorati 1888",g:"Mixte",maison:"Xerjoff",y:"2013",f:"Floral épicé ambré",t:"coriandre, clou de girofle, poivre vert, safran",h:"rose, néroli, ylang-ylang",b:"ambre, bois de santal de Mysore, patchouli, bouleau",img:"",col:"#8a6b54",st:"#d9b36c",prices:{"30": 2000, "50": 3000, "80": 4000, "100": 5000}},
  {id:142,n:"Hundred Silent Ways",g:"Mixte",maison:"Nishane",y:"2016",f:"Floral gourmand boisé",t:"mandarine, pêche, tubéreuse",h:"gardénia, jasmin, iris",b:"bois de santal, vanille, vétiver",img:"",col:"#8a6b54",st:"#d9b36c",prices:{"30": 2000, "50": 3000, "80": 4000, "100": 5000}},
  {id:143,n:"Hacivat",g:"Mixte",maison:"Nishane",y:"2017",f:"Chypré hespéridé boisé",t:"bergamote, pamplemousse, ananas",h:"bois de cèdre, jasmin, patchouli",b:"clearwood, mousse de chêne, bois sec",img:"",col:"#8a6b54",st:"#d9b36c",prices:{"30": 2000, "50": 3000, "80": 4000, "100": 5000}},
  {id:144,n:"Ruby Kajal",g:"Mixte",maison:"Kajal",y:"2025",f:"Ambré vanillé gourmand",t:"cerise, fruits rouges, ananas, noix de coco, amande",h:"crème fouettée, sucre brun, glace",b:"vanille, musc, fève tonka, ambre, benjoin",img:"",col:"#8a6b54",st:"#d9b36c",prices:{"30": 2000, "50": 3000, "80": 4000, "100": 5000}},
@@ -1527,7 +1633,10 @@ async function loadRewards(){
 // CATALOGUE DYNAMIQUE SUPABASE + ADMINISTRATION
 // =============================================
 function mapProductRow(row){
-  return {id:Number(row.legacy_id),dbId:row.id,n:row.name||"",g:row.gender||"Mixte",maison:row.brand||"",y:row.year||"",f:row.fragrance_family||"",t:row.top_notes||"",h:row.heart_notes||"",b:row.base_notes||"",img:row.image_url||"",col:row.color||"#8a6b54",st:row.accent_color||"#d9b36c",prices:row.prices||{"30":1000,"50":1500,"80":2000,"100":2500},is_active:row.is_active!==false,is_out_of_stock:row.is_out_of_stock===true};
+  var mappedName=row.name||"";
+  /* Casamorati est une ligne de Xerjoff, pas une maison distincte. Le x2 est calculé depuis les prix, jamais depuis le stock. */
+  if(Number(row.legacy_id)===141 || (/^casamorati(?:\s+1888)?(?:\s+x2)?$/i.test(mappedName) && /^xerjoff$/i.test(row.brand||""))){mappedName="Casamorati 1888";}
+  return {id:Number(row.legacy_id),dbId:row.id,n:mappedName,g:row.gender||"Mixte",maison:Number(row.legacy_id)===141?"Xerjoff":(row.brand||""),y:row.year||"",f:row.fragrance_family||"",t:row.top_notes||"",h:row.heart_notes||"",b:row.base_notes||"",img:row.image_url||"",col:row.color||"#8a6b54",st:row.accent_color||"#d9b36c",prices:row.prices||{"30":1000,"50":1500,"80":2000,"100":2500},is_active:row.is_active!==false,is_out_of_stock:row.is_out_of_stock===true};
 }
 async function loadPublicProducts(){
   if(!db)return;
