@@ -926,13 +926,15 @@ html,body,header,section,article,footer,main,nav,.product-card,.card,.modal,.pan
     <select id="daira" required="" disabled=""><option value="">Choisissez d’abord une wilaya</option></select>
     <label for="commune">Commune *</label>
     <select id="commune" required="" disabled=""><option value="">Choisissez d’abord une daïra</option></select>
-    <input id="addr" placeholder="Adresse complète / bureau Yalidine *">
+    <label for="addr" id="addressLabel">Adresse de livraison *</label>
+    <input id="addr" placeholder="Saisissez votre adresse complète *" autocomplete="street-address" required>
+    <small id="addressHint" class="admin-muted">Indiquez l’adresse exacte où vous souhaitez recevoir votre commande.</small>
     <div class="gift-box" id="giftBox">
       <label class="gift-toggle" for="giftToggle"><input type="checkbox" id="giftToggle"><span class="gift-switch" aria-hidden="true"></span><span class="gift-copy"><b>C’est pour offrir ?</b><small>Ajoutez un message personnalisé sur l’emballage</small></span><svg class="gift-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="10" width="17" height="10.5" rx="1.5"></rect><path d="M3 10h18V6.5H3zM12 6.5v14M12 6.5c-1.2-2.6-4.5-3-4.5-1s3 2 4.5 1zM12 6.5c1.2-2.6 4.5-3 4.5-1s-3 2-4.5 1z"></path></svg></label>
       <div class="gift-fields" id="giftFields" hidden>
         <label for="giftMessage">Votre message</label>
-        <textarea id="giftMessage" maxlength="160" rows="3" placeholder="Ex. : Joyeux anniversaire, avec tout mon amour…"></textarea>
-        <div class="gift-meta"><span>Il sera écrit sur l’emballage.</span><span id="giftCount">0 / 160</span></div>
+        <textarea id="giftMessage" maxlength="85" rows="3" placeholder="Votre petit mot (85 caractères maximum)…"></textarea>
+        <div class="gift-meta"><span>Il sera écrit sur l’emballage.</span><span id="giftCount">0 / 85</span></div>
         <div class="gift-ideas" id="giftIdeas"><button type="button">Joyeux anniversaire</button><button type="button">Avec tout mon amour</button><button type="button">Merci du fond du cœur</button><button type="button">Félicitations</button><button type="button">Aïd Moubarak</button></div>
       </div>
     </div>
@@ -1279,6 +1281,9 @@ function productMatches(x){
 
 function $(i){return document.getElementById(i)}
 function fmt(n){return n?n.toLocaleString("fr-FR")+" "+CUR:"Prix sur demande"}
+function escapeHTML(value){return String(value==null?"":value).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function safeImageUrl(value){var raw=String(value||"").trim();if(!raw)return "";try{var u=new URL(raw,location.href);return u.protocol==="https:"?u.href:"";}catch(e){return "";}}
+function productById(id){return P.find(function(product){return Number(product.id)===Number(id);})||null;}
 function bottle(x){
   var id="c"+x.id, torso = x.s==="h"
    ? "M36 30Q48 26 60 30L64 58Q76 72 68 90L70 120Q48 126 26 120L28 90Q20 72 32 58Z"
@@ -1295,7 +1300,7 @@ function renderFilters(){
   }).join("");
   var houses=Array.from(new Set(P.map(function(x){return x.maison}).filter(Boolean))).sort(function(a,b){return a.localeCompare(b,"fr");});
   $("houseFilter").innerHTML='<option value="">Toutes les maisons</option>'+houses.map(function(h){
-    return '<option value="'+h.replace(/&/g,"&amp;").replace(/"/g,"&quot;")+'"'+(h===houseCur?' selected':'')+'>'+h+'</option>';
+    return '<option value="'+escapeHTML(h)+'"'+(h===houseCur?' selected':'')+'>'+escapeHTML(h)+'</option>';
   }).join("");
 }
 var selectedProduct = null;
@@ -1310,13 +1315,15 @@ function perfumeStageStyle(x){
 function renderGrid(){
   var results=P.filter(productMatches);
   $("resultsCount").textContent=results.length+" parfum"+(results.length>1?"s":"")+" trouvé"+(results.length>1?"s":"");
-  $("grid").innerHTML = results.length ? results.map(function(x){
-    return '<article class="card '+(x.is_out_of_stock?'out-of-stock':'')+'" data-product="'+x.id+'" tabindex="0" role="button" aria-label="Découvrir '+productDisplayName(x)+'">'+
-      (x.is_out_of_stock?'<div class="stock-badge">RUPTURE DE STOCK</div>':'')+'<div class="pic"'+perfumeStageStyle(x)+'>'+(x.img?'<img src="'+x.img+'" alt="Flacon du parfum '+productDisplayName(x)+'" loading="lazy" onerror="this.onerror=null;this.alt=\'Photo du flacon indisponible\';this.style.opacity=\'0.25\';this.parentNode.classList.add(\'image-missing\')">':'<div class="no-image"><span>ANOU STORE</span><b>'+x.n+'</b></div>')+'</div>'+
-      '<h3>'+productDisplayName(x)+'</h3><div class="tag"><span class="g">'+x.g+'</span>'+x.maison+' · '+x.y+'</div>'+
-      '<div class="notes"><i>'+x.f+'</i><br><b>Tête</b> : '+x.t+'<br><b>Cœur</b> : '+x.h+'<br><b>Fond</b> : '+x.b+'</div>'+
-      '<button class="select-size discover-card" type="button" data-product="'+x.id+'" '+(x.is_out_of_stock?'disabled aria-disabled="true"':'')+'>'+(x.is_out_of_stock?'Indisponible':'Découvrir')+'</button></article>';
-  }).join("") : '<div class="empty" style="grid-column:1/-1">Aucun parfum ne correspond à votre recherche.<br><small>Essayez un autre nom, une maison ou une note.</small></div>';
+  $("grid").innerHTML=results.length?results.map(function(x){
+    var displayName=escapeHTML(productDisplayName(x)),imageUrl=safeImageUrl(x.img);
+    var image=imageUrl?'<img src="'+escapeHTML(imageUrl)+'" alt="Flacon du parfum '+displayName+'" loading="lazy">':'<div class="no-image"><span>ANOU STORE</span><b>'+escapeHTML(x.n)+'</b></div>';
+    return '<article class="card '+(x.is_out_of_stock?'out-of-stock':'')+'" data-product="'+Number(x.id)+'" tabindex="0" role="button" aria-label="Découvrir '+displayName+'">'+
+      (x.is_out_of_stock?'<div class="stock-badge">RUPTURE DE STOCK</div>':'')+'<div class="pic"'+perfumeStageStyle(x)+'>'+image+'</div>'+
+      '<h3>'+displayName+'</h3><div class="tag"><span class="g">'+escapeHTML(x.g)+'</span>'+escapeHTML(x.maison)+' · '+escapeHTML(x.y)+'</div>'+
+      '<div class="notes"><i>'+escapeHTML(x.f)+'</i><br><b>Tête</b> : '+escapeHTML(x.t)+'<br><b>Cœur</b> : '+escapeHTML(x.h)+'<br><b>Fond</b> : '+escapeHTML(x.b)+'</div>'+
+      '<button class="select-size discover-card" type="button" data-product="'+Number(x.id)+'" '+(x.is_out_of_stock?'disabled aria-disabled="true"':'')+'>'+(x.is_out_of_stock?'Indisponible':'Découvrir')+'</button></article>';
+  }).join(""):'<div class="empty" style="grid-column:1/-1">Aucun parfum ne correspond à votre recherche.<br><small>Essayez un autre nom, une maison ou une note.</small></div>';
 }
 var selectedSize = 50, selectedQty = 1, selectedIntent = "cart", directPurchaseReturnCart = null;
 function updateSizeModal(){
@@ -1335,7 +1342,8 @@ function openSize(id,intent){
   selectedSize=50;selectedQty=1;
   $("sizeProductName").textContent=productDisplayName(selectedProduct)+" · "+selectedProduct.f;
   $("modalProductPhoto").setAttribute("style",perfumeStageStyle(selectedProduct).replace(/^ style="|"$/g,""));
-  $("modalProductPhoto").innerHTML=selectedProduct.img?'<img src="'+selectedProduct.img+'" alt="Flacon de '+productDisplayName(selectedProduct)+'">':'<div class="no-image"><span>ANOU STORE</span><b>'+selectedProduct.n+'</b></div>';
+  var modalImage=safeImageUrl(selectedProduct.img);
+  $("modalProductPhoto").innerHTML=modalImage?'<img src="'+escapeHTML(modalImage)+'" alt="Flacon de '+escapeHTML(productDisplayName(selectedProduct))+'">':'<div class="no-image"><span>ANOU STORE</span><b>'+escapeHTML(selectedProduct.n)+'</b></div>';
   $("modalNotes").textContent="Tête : "+selectedProduct.t+" · Cœur : "+selectedProduct.h+" · Fond : "+selectedProduct.b;
   updateSizeModal();
   $("sizeModal").classList.add("open");
@@ -1347,6 +1355,110 @@ function closeSizeModal(){
 }
 function normalizePlace(v){
   return (v||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[-’\u0027]/g," ").replace(/\s+/g," ").trim();
+}
+var YALIDINE_TARIFFS = Object.freeze({
+  "tizi ouzou": { name: "Tizi Ouzou", zone: 0, delay: 1, home: 550, desk: 500 },
+  "bejaia": { name: "Béjaïa", zone: 1, delay: 1, home: 650, desk: 600 },
+  "bouira": { name: "Bouira", zone: 1, delay: 1, home: 650, desk: 600 },
+  "alger": { name: "Alger", zone: 1, delay: 1, home: 650, desk: 600 },
+  "boumerdes": { name: "Boumerdès", zone: 1, delay: 1, home: 650, desk: 600 },
+  "chlef": { name: "Chlef", zone: 2, delay: 1, home: 850, desk: 800 },
+  "oum el bouaghi": { name: "Oum El Bouaghi", zone: 2, delay: 1, home: 850, desk: 800 },
+  "batna": { name: "Batna", zone: 2, delay: 1, home: 850, desk: 800 },
+  "blida": { name: "Blida", zone: 2, delay: 1, home: 850, desk: 800 },
+  "tlemcen": { name: "Tlemcen", zone: 2, delay: 1, home: 850, desk: 800 },
+  "el aricha": { name: "El Aricha", zone: 2, delay: 1, home: 850, desk: 800 },
+  "tiaret": { name: "Tiaret", zone: 2, delay: 1, home: 850, desk: 800 },
+  "ksar chellala": { name: "Ksar Chellala", zone: 2, delay: 1, home: 850, desk: 800 },
+  "ksar el boukhari": { name: "Ksar El Boukhari", zone: 2, delay: 1, home: 850, desk: 800 },
+  "bou saada": { name: "Bou Saâda", zone: 2, delay: 1, home: 850, desk: 800 },
+  "barika": { name: "Barika", zone: 2, delay: 1, home: 850, desk: 800 },
+  "jijel": { name: "Jijel", zone: 2, delay: 1, home: 850, desk: 800 },
+  "setif": { name: "Sétif", zone: 2, delay: 1, home: 850, desk: 800 },
+  "saida": { name: "Saïda", zone: 2, delay: 1, home: 850, desk: 800 },
+  "skikda": { name: "Skikda", zone: 2, delay: 1, home: 850, desk: 800 },
+  "sidi bel abbes": { name: "Sidi Bel Abbès", zone: 2, delay: 1, home: 850, desk: 800 },
+  "annaba": { name: "Annaba", zone: 2, delay: 1, home: 850, desk: 800 },
+  "guelma": { name: "Guelma", zone: 2, delay: 1, home: 850, desk: 800 },
+  "constantine": { name: "Constantine", zone: 2, delay: 1, home: 850, desk: 800 },
+  "medea": { name: "Médéa", zone: 2, delay: 1, home: 850, desk: 800 },
+  "mostaganem": { name: "Mostaganem", zone: 2, delay: 1, home: 850, desk: 800 },
+  "m sila": { name: "M'Sila", zone: 2, delay: 1, home: 850, desk: 800 },
+  "mascara": { name: "Mascara", zone: 2, delay: 1, home: 850, desk: 800 },
+  "oran": { name: "Oran", zone: 2, delay: 1, home: 850, desk: 800 },
+  "bordj bou arreridj": { name: "Bordj Bou Arreridj", zone: 2, delay: 1, home: 850, desk: 800 },
+  "el tarf": { name: "El Tarf", zone: 2, delay: 1, home: 850, desk: 800 },
+  "tissemsilt": { name: "Tissemsilt", zone: 2, delay: 1, home: 850, desk: 800 },
+  "khenchela": { name: "Khenchela", zone: 2, delay: 1, home: 850, desk: 800 },
+  "souk ahras": { name: "Souk Ahras", zone: 2, delay: 1, home: 850, desk: 800 },
+  "tipaza": { name: "Tipaza", zone: 2, delay: 1, home: 850, desk: 800 },
+  "mila": { name: "Mila", zone: 2, delay: 1, home: 850, desk: 800 },
+  "ain defla": { name: "Aïn Defla", zone: 2, delay: 1, home: 850, desk: 800 },
+  "ain temouchent": { name: "Aïn Témouchent", zone: 2, delay: 1, home: 850, desk: 800 },
+  "relizane": { name: "Relizane", zone: 2, delay: 1, home: 850, desk: 800 },
+  "laghouat": { name: "Laghouat", zone: 3, delay: 2, home: 1000, desk: 950 },
+  "aflou": { name: "Aflou", zone: 3, delay: 2, home: 1000, desk: 950 },
+  "biskra": { name: "Biskra", zone: 3, delay: 1, home: 1000, desk: 950 },
+  "el kantara": { name: "El Kantara", zone: 3, delay: 1, home: 1000, desk: 950 },
+  "bir el ater": { name: "Bir El Ater", zone: 3, delay: 1, home: 1000, desk: 950 },
+  "ain oussera": { name: "Aïn Oussera", zone: 3, delay: 1, home: 1000, desk: 950 },
+  "ain oussara": { name: "Aïn Oussera", zone: 3, delay: 1, home: 1000, desk: 950 },
+  "messaad": { name: "Messaad", zone: 3, delay: 1, home: 1000, desk: 950 },
+  "tebessa": { name: "Tébessa", zone: 3, delay: 1, home: 1000, desk: 950 },
+  "djelfa": { name: "Djelfa", zone: 3, delay: 1, home: 1000, desk: 950 },
+  "ouargla": { name: "Ouargla", zone: 3, delay: 2, home: 1000, desk: 950 },
+  "el oued": { name: "El Oued", zone: 3, delay: 1, home: 1000, desk: 950 },
+  "ghardaia": { name: "Ghardaïa", zone: 3, delay: 2, home: 1000, desk: 950 },
+  "ouled djellal": { name: "Ouled Djellal", zone: 3, delay: 1, home: 1000, desk: 950 },
+  "touggourt": { name: "Touggourt", zone: 3, delay: 2, home: 1000, desk: 950 },
+  "el m ghair": { name: "El M'Ghair", zone: 3, delay: 1, home: 1000, desk: 950 },
+  "el menia": { name: "El Menia", zone: 3, delay: 2, home: 1000, desk: 950 },
+  "adrar": { name: "Adrar", zone: 4, delay: 5, home: 1800, desk: 1700 },
+  "bechar": { name: "Béchar", zone: 4, delay: 4, home: 1800, desk: 1700 },
+  "el bayadh": { name: "El Bayadh", zone: 4, delay: 3, home: 1800, desk: 1700 },
+  "el abiodh sidi cheikh": { name: "El Abiodh Sidi Cheikh", zone: 4, delay: 3, home: 1800, desk: 1700 },
+  "naama": { name: "Naâma", zone: 4, delay: 3, home: 1800, desk: 1700 },
+  "timimoun": { name: "Timimoun", zone: 4, delay: 5, home: 1800, desk: 1700 },
+  "bordj badji mokhtar": { name: "Bordj Badji Mokhtar", zone: 4, delay: 5, home: 1800, desk: 1700 },
+  "beni abbes": { name: "Béni Abbès", zone: 4, delay: 4, home: 1800, desk: 1700 },
+  "tamanrasset": { name: "Tamanrasset", zone: 5, delay: 5, home: 1800, desk: 1700 },
+  "illizi": { name: "Illizi", zone: 5, delay: 6, home: 1800, desk: 1700 },
+  "tindouf": { name: "Tindouf", zone: 5, delay: 5, home: 1800, desk: 1700 },
+  "in salah": { name: "In Salah", zone: 5, delay: 5, home: 1800, desk: 1700 },
+  "in guezzam": { name: "In Guezzam", zone: 5, delay: 5, home: 1800, desk: 1700 },
+  "djanet": { name: "Djanet", zone: 5, delay: 6, home: 1800, desk: 1700 }
+});
+function yalidineDestinationKey(value){
+  var key=normalizePlace(value);
+  // Le référentiel des communes écrit « El Meghaier », la grille Yalidine « El M'Ghair ».
+  if(key==="el meghaier") return "el m ghair";
+  if(key==="ain oussara" || key==="ain ouessara") return "ain oussera";
+  return key;
+}
+function getShippingQuote(){
+  var method=$("deliveryMethod").value;
+  var wilaya=normalizePlace($("wilaya").value);
+  var daira=normalizePlace($("daira").value);
+  var commune=normalizePlace($("commune").value);
+  if(!method || !wilaya || !daira || !commune) return null;
+
+  // Livraison locale gratuite à Tigzirt (daïra) et dans la commune de Tizi Ouzou.
+  if(wilaya==="tizi ouzou" && (daira==="tigzirt" || commune==="tizi ouzou")){
+    return {price:0, free:true, local:true, delay:null};
+  }
+
+  var tariff=YALIDINE_TARIFFS[yalidineDestinationKey($("wilaya").value)];
+  // La grille fournie contient 58 destinations. Ne jamais inventer le tarif
+  // d'une wilaya absente (notamment les wilayas 59 à 69).
+  if(!tariff) return {unavailable:true, free:false, local:false, delay:null};
+
+  if(method==="Domicile") return {price:tariff.home, free:false, local:false, delay:tariff.delay, zone:tariff.zone};
+  if(method==="Bureau Yalidine") return {price:tariff.desk, free:false, local:false, delay:tariff.delay, zone:tariff.zone};
+  return null;
+}
+function shippingCost(){
+  var quote=getShippingQuote();
+  return quote && !quote.unavailable ? quote.price : null;
 }
 // Référentiel administratif algérien 2026 : 69 wilayas, daïras et communes.
 // Source de données : wadiemendja/algeria-communes-wilayas (structure 69 wilayas).
@@ -1394,40 +1506,33 @@ $("daira").addEventListener("change",function(){
 });
 $("commune").addEventListener("change",renderCart);
 loadAlgeriaPlaces();
-function shippingCost(){
-  var method=$("deliveryMethod").value;
-  var wilaya=normalizePlace($("wilaya").value);
-  var daira=normalizePlace($("daira").value);
-  var commune=normalizePlace($("commune").value);
-  // Ne jamais afficher de frais estimés avant que le client ait choisi
-  // le mode de livraison et précisé sa localisation complète.
-  if(!method || !wilaya || !daira || !commune) return null;
-  // Livraison gratuite dans toute la daïra de Tigzirt,
-  // ainsi que dans la commune de Tizi Ouzou.
-  if(wilaya==="tizi ouzou" && (daira==="tigzirt" || commune==="tizi ouzou")) return 0;
-  return 600;
-}
 function cartSubtotal(){
-  return Object.keys(cart).reduce(function(sum,key){
-    var bits=key.split("_"), id=+bits[0], size=+bits[1], product=P.filter(function(p){return p.id===id})[0];
-    return sum+priceFor(size,product)*cart[key];
-  },0);
+  return Object.keys(cart).reduce(function(sum,key){var bits=key.split("_"),product=productById(+bits[0]);return product?sum+priceFor(+bits[1],product)*Number(cart[key]||0):sum;},0);
 }
 function renderCart(){
-  var ids = Object.keys(cart), total = 0, n = 0;
-  $("items").innerHTML = ids.length ? ids.map(function(key){
-    var bits=key.split("_"), id=+bits[0], size=+bits[1], x=P.filter(function(p){return p.id===id})[0], q=cart[key], unit=priceFor(size,x);
-    total += unit*q; n += q;
-    return '<div class="it"><div class="item-info"><b>'+x.n+'</b><br><small>'+size+' ml · '+fmt(unit)+' / unité</small></div>'+
-    '<div class="qty"><button type="button" data-d="-1" data-id="'+key+'" aria-label="Diminuer la quantité de '+x.n+'">−</button><span>'+q+'</span><button type="button" data-d="1" data-id="'+key+'" aria-label="Augmenter la quantité de '+x.n+'">+</button>'+
-    '<button type="button" class="remove-item" data-remove="'+key+'" aria-label="Supprimer '+x.n+' du panier">Supprimer</button></div></div>';
-  }).join("") : '<div class="empty">Votre panier est vide.</div>';
-  var ship = shippingCost(), subtotal=total;
-  $("subtotal").textContent = subtotal?fmt(subtotal):"—";
-  $("shipping").textContent = subtotal && ship!==null?(ship===0?"Gratuite":fmt(ship)):"À calculer";
-  $("total").textContent = subtotal && ship!==null?fmt(subtotal+ship):"À calculer";
-  $("count").textContent = n;$("count").style.display = n ? "grid" : "none";
-  if($("checkoutItems")) $("checkoutItems").innerHTML=ids.length?ids.map(function(key){var bits=key.split("_"),id=+bits[0],size=+bits[1],x=P.filter(function(p){return p.id===id})[0];return '<div style="display:flex;justify-content:space-between;gap:10px;padding:3px 0"><span>'+x.n+' · '+size+' ml × '+cart[key]+'</span><b>'+fmt(priceFor(size,x)*cart[key])+'</b></div>';}).join(""):'Votre panier est vide.';
+  var ids=Object.keys(cart).filter(function(key){if(!productById(Number(key.split("_")[0]))){delete cart[key];return false;}return true;}),total=0,n=0;
+  $("items").innerHTML=ids.length?ids.map(function(key){
+    var bits=key.split("_"),id=+bits[0],size=+bits[1],x=productById(id),q=Number(cart[key]||0),unit=priceFor(size,x),name=escapeHTML(x.n);
+    total+=unit*q;n+=q;
+    return '<div class="it"><div class="item-info"><b>'+name+'</b><br><small>'+size+' ml · '+fmt(unit)+' / unité'+(x.is_out_of_stock?' · <strong>RUPTURE DE STOCK</strong>':'')+'</small></div>'+
+    '<div class="qty"><button type="button" data-d="-1" data-id="'+escapeHTML(key)+'" aria-label="Diminuer la quantité de '+name+'">−</button><span>'+q+'</span><button type="button" data-d="1" data-id="'+escapeHTML(key)+'" aria-label="Augmenter la quantité de '+name+'">+</button><button type="button" class="remove-item" data-remove="'+escapeHTML(key)+'" aria-label="Supprimer '+name+' du panier">Supprimer</button></div></div>';
+  }).join(""):'<div class="empty">Votre panier est vide.</div>';
+  var quote=getShippingQuote();$("subtotal").textContent=total?fmt(total):"—";
+  $("shipping").textContent=total&&quote?(quote.unavailable?"Tarif non renseigné":(quote.price===0?"Gratuite":fmt(quote.price))):"À calculer";
+  $("total").textContent=total&&quote&&!quote.unavailable?fmt(total+quote.price):"À calculer";
+  if($("shippingNote")){
+    if(quote&&quote.unavailable){
+      $("shippingNote").textContent="Le tarif Yalidine de cette wilaya n’apparaît pas dans la grille reçue. Contactez-nous avant de confirmer la commande.";
+    }else if(quote&&quote.local){
+      $("shippingNote").textContent="Livraison locale gratuite à Tigzirt et dans la commune de Tizi Ouzou.";
+    }else if(quote){
+      $("shippingNote").textContent="Yalidine · Zone "+quote.zone+" · Délai indiqué : "+quote.delay+(quote.delay>1?" jours":" jour")+".";
+    }else{
+      $("shippingNote").textContent="Les frais de livraison seront affichés après le choix du mode de livraison et de votre commune.";
+    }
+  }
+  $("count").textContent=n;$("count").style.display=n?"grid":"none";
+  if($("checkoutItems"))$("checkoutItems").innerHTML=ids.length?ids.map(function(key){var bits=key.split("_"),x=productById(+bits[0]),size=+bits[1];return '<div style="display:flex;justify-content:space-between;gap:10px;padding:3px 0"><span>'+escapeHTML(x.n)+' · '+size+' ml × '+Number(cart[key])+'</span><b>'+fmt(priceFor(size,x)*Number(cart[key]))+'</b></div>';}).join(""):'Votre panier est vide.';
 }
 var cartToastTimer;
 function showCartToast(message){
@@ -1493,30 +1598,66 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape")closeCheckou
 $("toastViewCart").onclick=function(){$("cartToast").classList.remove("show");toggle(true)};
 $("continueShopping").onclick=function(){toggle(false);document.getElementById("catalogue").scrollIntoView({behavior:"smooth",block:"start"})};
 $("close").onclick = $("veil").onclick = function(){toggle(false)};
-$("deliveryMethod").addEventListener("change",renderCart);
+function updateDeliveryAddressField(){
+  var method=$("deliveryMethod").value;
+  var label=$("addressLabel"), input=$("addr"), hint=$("addressHint");
+  if(!label||!input||!hint)return;
+  if(method==="Domicile"){
+    label.textContent="Adresse complète de votre domicile *";
+    input.placeholder="Numéro, rue, bâtiment, étage, repère… *";
+    input.setAttribute("autocomplete","street-address");
+    hint.textContent="Renseignez l’adresse exacte où le livreur Yalidine doit vous remettre le colis.";
+  }else if(method==="Bureau Yalidine"){
+    label.textContent="Adresse du bureau Yalidine choisi *";
+    input.placeholder="Nom du bureau Yalidine et son adresse exacte *";
+    input.setAttribute("autocomplete","street-address");
+    hint.textContent="Indiquez le nom ou le code du bureau Yalidine choisi, ainsi que son adresse. La wilaya, la daïra et la commune doivent aussi correspondre au bureau.";
+  }else{
+    label.textContent="Adresse de livraison *";
+    input.placeholder="Saisissez votre adresse complète *";
+    input.setAttribute("autocomplete","street-address");
+    hint.textContent="Choisissez d’abord le mode de livraison, puis indiquez l’adresse correspondante.";
+  }
+}
+$("deliveryMethod").addEventListener("change",function(){
+  updateDeliveryAddressField();
+  renderCart();
+});
+updateDeliveryAddressField();
 $("send").onclick = async function(){
   var ids = Object.keys(cart);
   if(!ids.length){$("msg").textContent="Ajoutez d’abord un parfum au panier.";return}
   var name=$("name").value.trim(), phone=$("phone").value.trim(), method=$("deliveryMethod").value;
   var wilaya=$("wilaya").value, daira=$("daira").value, commune=$("commune").value, addr=$("addr").value.trim();
-  if(!name||!phone||!method||!wilaya||!daira||!commune||!addr){$("msg").textContent="Merci de remplir tous les champs obligatoires (*) avant de continuer.";return;}
+  if(!name||!phone||!method||!wilaya||!daira||!commune||!addr){
+    $("msg").textContent=(!addr&&method==="Domicile")?"Veuillez saisir votre adresse complète de domicile.":(!addr&&method==="Bureau Yalidine")?"Veuillez saisir le nom et l’adresse du bureau Yalidine choisi.":"Merci de remplir tous les champs obligatoires (*) avant de continuer.";
+    return;
+  }
   if(!/^[-+0-9 ()]{8,20}$/.test(phone)){$("msg").textContent="Vérifiez le numéro de téléphone saisi.";return;}
   if(!db){$("msg").textContent="La réception des commandes n’est pas encore configurée. Contacte l’administrateur de la boutique.";return;}
-  var subtotal=cartSubtotal(), ship=shippingCost(), total=subtotal+ship;
+  var quote=getShippingQuote();
+  if(!quote||quote.unavailable){
+    $("msg").textContent="Le tarif Yalidine de cette wilaya n’est pas renseigné dans notre grille. Contactez-nous pour confirmer les frais avant la commande.";
+    return;
+  }
+  var subtotal=cartSubtotal(), ship=quote.price, total=subtotal+ship;
   var orderItems=ids.map(function(key){var bits=key.split("_"),id=+bits[0],size=+bits[1],x=P.filter(function(p){return p.id===id})[0];return {product_id:id,name:x.n,size_ml:size,quantity:cart[key],unit_price:priceFor(size,x),line_total:priceFor(size,x)*cart[key]};});
-  var currentAuth=await db.auth.getUser();var order={user_id:(currentAuth.data&&currentAuth.data.user)?currentAuth.data.user.id:null,customer_name:name,phone:phone,delivery_method:method,payment_method:"Paiement à la livraison",payment_status:"À encaisser",wilaya:wilaya,daira:daira,commune:commune,address:addr,items:orderItems,subtotal:subtotal,shipping:ship,total:total,status:"Nouvelle"};
-  var giftText=($("giftToggle")&&$("giftToggle").checked&&$("giftMessage"))?$("giftMessage").value.replace(/\r/g,"").trim().slice(0,160):"";
+  var order={user_id:null,customer_name:name,phone:phone,delivery_method:method,payment_method:"Paiement à la livraison",payment_status:"À encaisser",wilaya:wilaya,daira:daira,commune:commune,address:addr,items:orderItems,subtotal:subtotal,shipping:ship,total:total,status:"Nouvelle"};
+  var giftText=($("giftToggle")&&$("giftToggle").checked&&$("giftMessage"))?$("giftMessage").value.replace(/\r/g,"").trim().slice(0,85):"";
   if(giftText)order.gift_message=giftText;
   var btn=$("send");btn.disabled=true;btn.textContent="Enregistrement…";$("msg").textContent="";
   try{
+    var currentAuth=await db.auth.getUser();
+    if(currentAuth.error)throw currentAuth.error;
+    order.user_id=(currentAuth.data&&currentAuth.data.user)?currentAuth.data.user.id:null;
     var result=await db.from("orders").insert(order).select("id,created_at").single();
     if(result.error&&order.gift_message&&/gift_message/i.test(String(result.error.message||"")+String(result.error.details||""))){var order2=Object.assign({},order);order2.address=order.address+" | Message pour l’emballage : "+order.gift_message;delete order2.gift_message;result=await db.from("orders").insert(order2).select("id,created_at").single();}
     if(result.error)throw result.error;
     var orderId="AS-"+String(result.data.id).padStart(5,"0");
-    $("checkoutItems").innerHTML='<div class="order-success"><h3>Commande confirmée !</h3><p>Merci '+name.replace(/[<>]/g,"")+', votre commande a bien été enregistrée.</p><b>Numéro de commande : '+orderId+'</b><p>Notre équipe vous contactera au '+phone+' pour confirmer la livraison.</p></div>';
+    $("checkoutItems").innerHTML='<div class="order-success"><h3>Commande confirmée !</h3><p>Merci '+escapeHTML(name)+', votre commande a bien été enregistrée.</p><b>Numéro de commande : '+orderId+'</b><p>Notre équipe vous contactera au '+escapeHTML(phone)+' pour confirmer la livraison.</p></div>';
     $("msg").textContent="Commande enregistrée avec succès.";
     cart={};directPurchaseReturnCart=null;renderCart();closeCheckout();toggle(false);
-    ["name","phone","addr","giftMessage"].forEach(function(id){var e=$(id);if(e)e.value=""});if($("giftToggle")){$("giftToggle").checked=false;$("giftFields").hidden=true;$("giftCount").textContent="0 / 160";}
+    ["name","phone","addr","giftMessage"].forEach(function(id){var e=$(id);if(e)e.value=""});if($("giftToggle")){$("giftToggle").checked=false;$("giftFields").hidden=true;$("giftCount").textContent="0 / 85";}
     $("deliveryMethod").value="";$("wilaya").value="";fillPlaceSelect($("daira"),[],"Choisissez d’abord une wilaya");fillPlaceSelect($("commune"),[],"Choisissez d’abord une daïra");renderCart();
   }catch(err){console.error(err);$("msg").textContent="Impossible d’enregistrer la commande. Réessayez dans quelques instants ou contactez Anou Store.";}
   finally{btn.disabled=false;btn.textContent="Confirmer ma commande";}
@@ -1587,13 +1728,13 @@ async function loadCustomerDashboard(){
     var pendingGift=availableReward.status==="pending_admin";
     $("rewardIntro").textContent=pendingGift?"Votre choix « "+(availableReward.selected_product_name||"Parfum sélectionné")+" » a bien été transmis. Il attend la validation de l’équipe Anou Store.":"Choisissez votre parfum offert parmi les références standards actuellement en stock. Votre choix sera ensuite soumis à validation.";
     var eligible=P.filter(function(p){var mult=Number(p.multiplier)||Number((p.prices||{})["30"])/1000||1;return !p.is_out_of_stock&&mult<=1;});
-    $("rewardGallery").innerHTML=pendingGift?'<p class="admin-muted">Sélection envoyée · En attente de validation</p>':eligible.map(function(p){return '<button type="button" class="reward-choice" data-reward-product="'+p.id+'">'+(p.img?'<img src="'+p.img+'" alt="">':'<div class="no-image"><span>ANOU STORE</span></div>')+'<b>'+adminSafe(productDisplayName(p))+'</b></button>';}).join("")||'<p class="admin-muted">Aucun parfum éligible n’est actuellement disponible.</p>';
+    $("rewardGallery").innerHTML=pendingGift?'<p class="admin-muted">Sélection envoyée · En attente de validation</p>':eligible.map(function(p){return '<button type="button" class="reward-choice" data-reward-product="'+p.id+'">'+(safeImageUrl(p.img)?'<img src="'+escapeHTML(safeImageUrl(p.img))+'" alt="">':'<div class="no-image"><span>ANOU STORE</span></div>')+'<b>'+adminSafe(productDisplayName(p))+'</b></button>';}).join("")||'<p class="admin-muted">Aucun parfum éligible n’est actuellement disponible.</p>';
     $("rewardGallery").querySelectorAll("[data-reward-product]").forEach(function(btn){btn.onclick=function(){selectedRewardProductId=Number(btn.dataset.rewardProduct);$("rewardGallery").querySelectorAll(".reward-choice").forEach(function(x){x.classList.toggle("selected",x===btn);});$("claimReward").disabled=false;};});
     $("claimReward").hidden=pendingGift;$("claimReward").disabled=true;$("rewardMessage").textContent="";
   }
   var orders=await db.from("orders").select("id,created_at,status,payment_status,total,items").eq("user_id",currentCustomer.id).order("created_at",{ascending:false}).limit(30);
   if(orders.error){$("customerOrders").textContent="Historique indisponible pour le moment.";return;}
-  $("customerOrders").innerHTML=orders.data.length?orders.data.map(function(o){var date=new Date(o.created_at).toLocaleDateString("fr-FR");var items=(o.items||[]).map(function(i){return i.is_gift?"🎁 "+i.name+" · OFFERT":i.name+" · "+i.size_ml+" ml × "+i.quantity;}).join(", ");return '<div class="customer-order"><b>AS-'+String(o.id).padStart(5,"0")+' · '+fmt(o.total)+'</b><br><span>'+date+' · '+String(o.status||"En traitement")+' · Paiement : '+String(o.payment_status||"À encaisser")+'</span><br><span>'+items+'</span></div>';}).join(""):'Aucune commande liée à ce compte pour le moment.';
+  $("customerOrders").innerHTML=orders.data.length?orders.data.map(function(o){var date=new Date(o.created_at).toLocaleDateString("fr-FR");var items=(o.items||[]).map(function(i){return i.is_gift?"🎁 "+i.name+" · OFFERT":i.name+" · "+i.size_ml+" ml × "+i.quantity;}).join(", ");return '<div class="customer-order"><b>AS-'+String(o.id).padStart(5,"0")+' · '+fmt(o.total)+'</b><br><span>'+escapeHTML(date+' · '+String(o.status||"En traitement")+' · Paiement : '+String(o.payment_status||"À encaisser"))+'</span><br><span>'+escapeHTML(items)+'</span></div>';}).join(""):'Aucune commande liée à ce compte pour le moment.';
 }
 $("claimReward").onclick=async function(){
   if(!db||!availableReward||!currentCustomer||availableReward.status!=="available")return;
@@ -1648,6 +1789,7 @@ function setAdminView(){
   if(on)loadAdminSession();
 }
 window.addEventListener("hashchange",setAdminView);
+setAdminView();
 document.querySelectorAll("[data-admin-tab]").forEach(function(btn){btn.onclick=function(){
   document.querySelectorAll("[data-admin-tab]").forEach(function(x){x.classList.toggle("active",x===btn);});
   document.querySelectorAll(".admin-tab-panel").forEach(function(x){x.classList.toggle("active",x.id==="adminTab"+btn.dataset.adminTab.charAt(0).toUpperCase()+btn.dataset.adminTab.slice(1));});
@@ -1752,10 +1894,13 @@ function mapProductRow(row){
 }
 async function loadPublicProducts(){
   if(!db)return;
-  var r=await db.from("products").select("*").eq("is_active",true).order("sort_order",{ascending:true});
-  if(r.error){console.warn("Catalogue distant indisponible, catalogue local conservé :",r.error.message);return;}
-  var rows=(r.data||[]).filter(function(row){return Number.isFinite(Number(row.legacy_id));});
-  if(rows.length){P=rows.map(mapProductRow);P.sort(function(a,b){return a.id-b.id;});renderFilters();renderGrid();renderCart();}
+  try{
+    var r=await db.from("products").select("*").eq("is_active",true).order("sort_order",{ascending:true});
+    if(r.error){console.warn("Catalogue distant indisponible, catalogue local conservé :",r.error.message);return;}
+    var rows=(r.data||[]).filter(function(row){return Number.isFinite(Number(row.legacy_id));});
+    P=rows.map(mapProductRow);P.sort(function(a,b){return a.id-b.id;});
+    renderFilters();renderGrid();renderCart();
+  }catch(error){console.warn("Impossible de charger le catalogue distant, catalogue local conservé :",error);}
 }
 function resetProductForm(){
   $("productForm").reset();$("productLegacyId").value="";
@@ -3036,12 +3181,12 @@ body>header .cart-btn #count{background:var(--accent)!important;color:var(--acce
   var tog=$('giftToggle'), fields=$('giftFields'), ta=$('giftMessage'), cnt=$('giftCount');
   if(tog&&fields&&ta&&cnt){
     tog.addEventListener('change',function(){fields.hidden=!tog.checked;});
-    ta.addEventListener('input',function(){cnt.textContent=ta.value.length+' / 160';});
+    ta.addEventListener('input',function(){cnt.textContent=ta.value.length+' / 85';});
     document.querySelectorAll('#giftIdeas button').forEach(function(b){
       b.addEventListener('click',function(){
         var v=b.textContent.trim(), cur=ta.value.trim();
-        ta.value=(cur?cur+' ':'')+v; if(ta.value.length>160)ta.value=ta.value.slice(0,160);
-        cnt.textContent=ta.value.length+' / 160';
+        ta.value=(cur?cur+' ':'')+v; if(ta.value.length>85)ta.value=ta.value.slice(0,85);
+        cnt.textContent=ta.value.length+' / 85';
       });
     });
   }
