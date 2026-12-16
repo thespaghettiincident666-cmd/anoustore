@@ -3078,26 +3078,41 @@ body>header .cart-btn #count{background:var(--accent)!important;color:var(--acce
   btn.id = "installAppBtn";
   btn.setAttribute("aria-label", "Installer Anou Store sur cet appareil");
   btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5"/><path d="M5 17v3h14v-3"/></svg><span>Installer l’application</span>';
-  document.body.appendChild(btn);
+  var adminPanel = document.getElementById("adminPanel");
+  if (!adminPanel) return;
+  adminPanel.appendChild(btn);
 
   var help = document.createElement("div");
   help.id = "installAppHelp";
   help.innerHTML = '<div class="install-card" role="dialog" aria-modal="true" aria-labelledby="installAppTitle"><h3 id="installAppTitle">Anou Store</h3><p>Pour installer la boutique sur votre iPhone : appuyez sur <strong>Partager</strong>, puis choisissez <strong>Sur l’écran d’accueil</strong> et confirmez avec <strong>Ajouter</strong>.</p><button type="button">Compris</button></div>';
-  document.body.appendChild(help);
+  adminPanel.appendChild(help);
   help.querySelector("button").addEventListener("click", function(){help.classList.remove("open");});
   help.addEventListener("click", function(e){if(e.target===help)help.classList.remove("open");});
 
   var installPrompt = null;
+  function canShowInstall(){
+    var orders = document.getElementById("adminOrdersBox");
+    return adminPanel.classList.contains("active") &&
+      orders && orders.style.display !== "none";
+  }
+  function refreshInstallButton(){
+    btn.style.display = canShowInstall() && (isIOS || !!installPrompt) ? "inline-flex" : "none";
+  }
+  var installObserver = new MutationObserver(refreshInstallButton);
+  installObserver.observe(adminPanel, {attributes:true, attributeFilter:["class"]});
+  var ordersBox = document.getElementById("adminOrdersBox");
+  if (ordersBox) installObserver.observe(ordersBox, {attributes:true, attributeFilter:["style"]});
+  window.addEventListener("hashchange", refreshInstallButton);
   window.addEventListener("beforeinstallprompt", function(e){
     e.preventDefault();
     installPrompt = e;
-    btn.style.display = "inline-flex";
+    refreshInstallButton();
   });
   window.addEventListener("appinstalled", function(){
     installPrompt = null;
-    btn.style.display = "none";
+    refreshInstallButton();
   });
-  if (isIOS) btn.style.display = "inline-flex";
+  refreshInstallButton();
 
   btn.addEventListener("click", async function(){
     if (isIOS) {help.classList.add("open"); return;}
