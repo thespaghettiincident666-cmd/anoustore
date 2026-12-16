@@ -977,6 +977,7 @@ html,body,header,section,article,footer,main,nav,.product-card,.card,.modal,.pan
     <input id="adminEmail" type="email" placeholder="Adresse e-mail" autocomplete="username">
     <input id="adminPassword" type="password" placeholder="Mot de passe" autocomplete="current-password">
     <button type="button" class="admin-action" id="adminLogin">Se connecter</button>
+    <button type="button" id="adminForgotPassword" class="admin-muted" style="display:block;margin:12px auto 0;background:none;border:0;text-decoration:underline;cursor:pointer;font:inherit;">Mot de passe oublié ?</button>
     <p id="adminLoginMsg" class="admin-error"></p>
   </div>
   <div id="adminOrdersBox" style="display:none">
@@ -1661,6 +1662,18 @@ async function loadAdminSession(){
   }
   if(isAdmin){currentAdminUserId=user.id;$("adminLoginMsg").textContent="";await Promise.all([loadOrders(),loadCustomers(),loadRewards(),loadAdminProducts()]);}else{currentAdminUserId=null;}
 }
+$("adminForgotPassword").onclick=async function(){
+  if(!db){$("adminLoginMsg").textContent="Le service de compte est indisponible.";return;}
+  var email=$("adminEmail").value.trim();
+  if(!email){$("adminLoginMsg").textContent="Saisis d’abord l’adresse e-mail du collaborateur."; $("adminEmail").focus(); return;}
+  var btn=$("adminForgotPassword");btn.disabled=true;$("adminLoginMsg").textContent="Envoi du lien de réinitialisation…";
+  try{
+    var result=await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname+"#admin"});
+    if(result.error)throw result.error;
+    $("adminLoginMsg").textContent="Si cette adresse correspond à un compte, un lien de réinitialisation vient d’être envoyé. Vérifie aussi les courriers indésirables.";
+  }catch(e){$("adminLoginMsg").textContent="Impossible d’envoyer le lien : "+(e.message||"réessaie plus tard.");}
+  finally{btn.disabled=false;}
+};
 $("adminLogin").onclick=async function(){
   if(!db)return loadAdminSession();
   $("adminLoginMsg").textContent="Connexion…";
