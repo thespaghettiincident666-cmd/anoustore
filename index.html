@@ -3,6 +3,14 @@
 <html lang="fr"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#120b10">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Anou Store">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon.svg">
 <title>Anou Store — Parfums</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -560,6 +568,19 @@ html,body,header,section,article,footer,main,nav,.product-card,.card,.modal,.pan
 .stock-badge{position:absolute;z-index:3;top:12px;left:12px;padding:7px 10px;border-radius:999px;background:#332a27;color:#f3d7a0;border:1px solid #c5a36b;font-size:10px;font-weight:800;letter-spacing:.08em}
 .card.out-of-stock .pic img{filter:grayscale(.45);opacity:.72}
 .card .discover-card:disabled{opacity:.65;cursor:not-allowed;background:#555!important;color:#fff!important;border-color:#777!important}
+
+/* Installation de l'application */
+#installAppBtn{position:fixed;right:18px;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:75;display:none;align-items:center;gap:9px;padding:12px 17px;border:1px solid #d9b36c;border-radius:999px;background:linear-gradient(135deg,#ecd08c,#b8893a);color:#1a1208;font:600 13px Manrope,system-ui,sans-serif;box-shadow:0 8px 26px rgba(0,0,0,.22)}
+#installAppBtn svg{width:17px;height:17px;flex:none}
+#installAppBtn:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+#installAppHelp{position:fixed;inset:0;z-index:120;background:rgba(12,8,10,.72);display:none;place-items:center;padding:24px}
+#installAppHelp.open{display:grid}
+#installAppHelp .install-card{width:min(360px,100%);padding:26px;border:1px solid #b8893a;border-radius:20px;background:#1a1417;color:#f6efe6;box-shadow:0 20px 60px rgba(0,0,0,.4);text-align:center}
+#installAppHelp h3{font-size:29px;color:#e6c27a;margin-bottom:10px}
+#installAppHelp p{font-size:14px;color:#e8ddd2;margin:0 0 18px}
+#installAppHelp button{border:1px solid #d9b36c;border-radius:999px;padding:10px 22px;background:#d9b36c;color:#1a1208;font-weight:700}
+@media(min-width:700px){#installAppBtn{bottom:24px}}
+
 </style>
 <style id="anou-admin-soft-redesign">
 #adminPanel{--admin-bg:#f5f2ec;--admin-card:#fffdfa;--admin-line:#e9e2d7;background:var(--admin-bg);color:#39352f;font-family:"Manrope","Segoe UI",sans-serif!important;border:1px solid #eee8de;border-radius:26px;box-shadow:0 18px 55px rgba(65,49,25,.07);margin:28px auto!important;padding:clamp(18px,3vw,38px)!important}
@@ -3036,4 +3057,57 @@ body>header .cart-btn #count{background:var(--accent)!important;color:var(--acce
 })();
 
 </script>
+
+<script id="anou-pwa">
+(function(){
+  if (!("serviceWorker" in navigator)) return;
+  window.addEventListener("load", function(){
+    navigator.serviceWorker.register("./sw.js").catch(function(err){
+      console.warn("Anou Store: installation hors ligne indisponible", err);
+    });
+  });
+
+  var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  var isStandalone = window.matchMedia("(display-mode: standalone)").matches ||
+    window.navigator.standalone === true;
+  if (isStandalone) return;
+
+  var btn = document.createElement("button");
+  btn.type = "button";
+  btn.id = "installAppBtn";
+  btn.setAttribute("aria-label", "Installer Anou Store sur cet appareil");
+  btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5"/><path d="M5 17v3h14v-3"/></svg><span>Installer l’application</span>';
+  document.body.appendChild(btn);
+
+  var help = document.createElement("div");
+  help.id = "installAppHelp";
+  help.innerHTML = '<div class="install-card" role="dialog" aria-modal="true" aria-labelledby="installAppTitle"><h3 id="installAppTitle">Anou Store</h3><p>Pour installer la boutique sur votre iPhone : appuyez sur <strong>Partager</strong>, puis choisissez <strong>Sur l’écran d’accueil</strong> et confirmez avec <strong>Ajouter</strong>.</p><button type="button">Compris</button></div>';
+  document.body.appendChild(help);
+  help.querySelector("button").addEventListener("click", function(){help.classList.remove("open");});
+  help.addEventListener("click", function(e){if(e.target===help)help.classList.remove("open");});
+
+  var installPrompt = null;
+  window.addEventListener("beforeinstallprompt", function(e){
+    e.preventDefault();
+    installPrompt = e;
+    btn.style.display = "inline-flex";
+  });
+  window.addEventListener("appinstalled", function(){
+    installPrompt = null;
+    btn.style.display = "none";
+  });
+  if (isIOS) btn.style.display = "inline-flex";
+
+  btn.addEventListener("click", async function(){
+    if (isIOS) {help.classList.add("open"); return;}
+    if (!installPrompt) return;
+    installPrompt.prompt();
+    await installPrompt.userChoice;
+    installPrompt = null;
+    btn.style.display = "none";
+  });
+})();
+</script>
+
 </body></html>
