@@ -69,7 +69,6 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:42px 5vw calc
 .footer-content{position:relative;z-index:1}
 #cartToast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));z-index:80;transform:translate(-50%,18px);opacity:0;pointer-events:none;display:flex;align-items:center;gap:14px;width:max-content;max-width:calc(100vw - 28px);padding:12px 15px;border:1px solid var(--gold);border-radius:999px;background:var(--surface);color:var(--text);box-shadow:0 12px 35px rgba(0,0,0,.2);font-size:13px;transition:opacity .22s,transform .22s}
 #cartToast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
-#toastViewCart{border:0;border-radius:999px;padding:7px 12px;background:var(--accent);color:var(--accent-text);font-weight:600;font-size:12px;white-space:nowrap}
 .continue-shopping{width:100%;margin:5px 0 10px;padding:10px 14px;border:1px solid var(--gold);border-radius:999px;background:transparent;color:var(--text);font-weight:600}
 #drawer{position:fixed;top:0;right:0;bottom:0;width:min(400px,100%);background:var(--surface);border-left:1px solid var(--line);z-index:40;transform:translateX(100%);transition:transform .25s;display:flex;flex-direction:column;padding:calc(18px + env(safe-area-inset-top,0px)) 18px calc(18px + env(safe-area-inset-bottom,0px))}
 #drawer.open{transform:none}
@@ -944,7 +943,7 @@ html,body,header,section,article,footer,main,nav,.product-card,.card,.modal,.pan
   <div id="msg"></div>
  </div>
 </div>
-<div id="cartToast" role="status" aria-live="polite"><span id="cartToastText">Ajouté au panier</span><button type="button" id="toastViewCart">Voir le panier</button></div>
+<div id="cartToast" role="status" aria-live="polite"><span id="cartToastText">Ajouté au panier</span></div>
 
 <div id="loyaltyPromo" class="loyalty-promo" aria-hidden="true"><section class="loyalty-promo-card" role="dialog" aria-modal="true" aria-labelledby="promoTitle"><button type="button" class="loyalty-promo-close" id="promoClose" aria-label="Fermer">×</button><div class="promo-brand">ANOUSTORE</div><p class="promo-eyebrow">LE PROGRAMME PRIVILÈGE</p><div class="promo-gift" aria-hidden="true"><svg viewBox="0 0 48 48" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 20h34v22H7z"></path><path d="M5 14h38v8H5z"></path><path d="M24 14v28"></path><path d="M24 14c-2-10-15-11-15-4 0 6 9 6 15 4Z"></path><path d="M24 14c2-10 15-11 15-4 0 6-9 6-15 4Z"></path></svg></div><h2 id="promoTitle">Un cadeau offert<br>avec votre 10ᵉ commande</h2><p>Chaque commande livrée et payée vous rapproche de votre récompense. À votre dixième commande, votre achat est accompagné d’un cadeau : choisissez le parfum offert parmi notre catalogue.</p><div class="promo-steps" aria-label="Dix commandes pour un cadeau"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>✦</span></div><button type="button" class="promo-cta" id="promoJoin">Créer mon compte &amp; découvrir</button><p class="promo-note">Une commande livrée et payée = un tampon · Cadeau offert avec la 10ᵉ commande</p></section></div>
 <div id="accountModal" class="account-overlay" aria-hidden="true"><section class="account-panel" role="dialog" aria-modal="true" aria-labelledby="accountTitle"><div class="account-head"><div><p class="tag">Anou Store · Espace client</p><h2 id="accountTitle">Mon compte</h2></div><button type="button" id="accountClose" aria-label="Fermer">×</button></div><div id="accountAuth"><div class="account-tabs"><button type="button" class="active" data-auth-mode="login">Connexion</button><button type="button" data-auth-mode="signup">Créer un compte</button></div><div id="accountSignupFields" hidden=""><label>Nom et prénom</label><input id="accountName" autocomplete="name" placeholder="Votre nom"><label>Téléphone</label><input id="accountPhone" type="tel" autocomplete="tel" placeholder="Votre numéro de téléphone"></div><label>Adresse e-mail</label><input id="accountEmail" type="email" autocomplete="email" placeholder="nom@exemple.com"><label>Mot de passe</label><input id="accountPassword" type="password" autocomplete="current-password" placeholder="Au moins 8 caractères"><button type="button" class="admin-action account-submit" id="accountSubmit">Se connecter</button><p id="accountMessage" class="admin-error" aria-live="polite"></p><p class="admin-muted">Un compte permet de retrouver vos commandes et votre carte fidélité sur vos appareils.</p></div><div id="accountDashboard" hidden=""><div class="account-welcome"><div><b id="accountWelcomeName">Bienvenue</b><p id="accountWelcomeEmail" class="admin-muted"></p></div><button type="button" class="account-logout" id="accountLogout">Déconnexion</button></div><div class="loyalty-card"><div class="loyalty-top"><span>ANOU STORE</span><span>CARTE PRIVILÈGE</span></div><h3>Votre fidélité est récompensée</h3><p id="loyaltyStatus">0 commande passée sur 10</p><div class="loyalty-stamps" id="loyaltyStamps"></div><p class="loyalty-caption">10 commandes passées avec votre compte = 1 parfum gratuit au choix.</p></div><div id="rewardBox" class="reward-box" hidden=""><h3>🎁 Votre cadeau est disponible !</h3><p id="rewardIntro">Pour votre 10e commande, choisissez un parfum standard disponible. Votre sélection sera soumise à validation par Anou Store.</p><div id="rewardGallery" class="reward-gallery" aria-label="Parfums éligibles au cadeau"></div><button type="button" class="admin-action" id="claimReward" disabled>Soumettre mon choix</button><p id="rewardMessage" class="admin-error" aria-live="polite"></p></div><div class="account-orders"><h3>Mes commandes</h3><div id="customerOrders" class="admin-muted">Chargement…</div></div></div></section></div>
@@ -1539,7 +1538,7 @@ function showCartToast(message){
   $("cartToastText").textContent=message;
   $("cartToast").classList.add("show");
   clearTimeout(cartToastTimer);
-  cartToastTimer=setTimeout(function(){$("cartToast").classList.remove("show")},5200);
+  cartToastTimer=setTimeout(function(){$("cartToast").classList.remove("show")},1500);
 }
 function toggle(o){$("drawer").classList.toggle("open",o);$("veil").classList.toggle("open",o)}
 function openCheckout(){if(!Object.keys(cart).length){$("msg").textContent="Ajoutez d’abord un parfum au panier.";return}var unavailable=Object.keys(cart).some(function(key){var id=Number(key.split("_")[0]);var p=P.filter(function(x){return x.id===id})[0];return !p||p.is_out_of_stock;});if(unavailable){$("msg").textContent="Un parfum de votre panier est en rupture de stock. Retirez-le pour continuer.";return}renderCart();$("checkoutModal").classList.add("open");document.body.style.overflow="hidden"}
@@ -1595,7 +1594,6 @@ $("openCheckout").onclick=function(){openCheckout()};
 $("checkoutClose").onclick=closeCheckout;
 $("checkoutModal").onclick=function(e){/* éviter une fermeture accidentelle en touchant le fond */};
 document.addEventListener("keydown",function(e){if(e.key==="Escape")closeCheckout()});
-$("toastViewCart").onclick=function(){$("cartToast").classList.remove("show");toggle(true)};
 $("continueShopping").onclick=function(){toggle(false);document.getElementById("catalogue").scrollIntoView({behavior:"smooth",block:"start"})};
 $("close").onclick = $("veil").onclick = function(){toggle(false)};
 function updateDeliveryAddressField(){
@@ -2789,7 +2787,7 @@ body>header #themeToggle .theme-knob{position:absolute!important;top:3px!importa
 #sizeModal.open,#checkoutModal.open,.account-overlay.open,.loyalty-promo.show{transition:opacity .22s ease,visibility 0s linear 0s!important}
 .size-panel,.checkout-panel,.account-panel,.loyalty-promo-card{transition:opacity .22s ease,transform .32s cubic-bezier(.2,.9,.3,1)!important}
 #sizeModal:not(.open) .size-panel,#checkoutModal:not(.open) .checkout-panel,.account-overlay:not(.open) .account-panel,.loyalty-promo:not(.show) .loyalty-promo-card{transform:translateY(18px) scale(.99)}
-#cartToast{transition:opacity .2s ease,transform .25s ease!important}
+#cartToast{transition:opacity .3s ease,transform .3s ease!important}
 #drawer{transition:transform .3s cubic-bezier(.2,.9,.3,1)!important}
 @media (prefers-reduced-motion:reduce){#sizeModal,#checkoutModal,.account-overlay,.loyalty-promo,.size-panel,.checkout-panel,.account-panel,.loyalty-promo-card,#drawer,#cartToast,.catalog-bar,.card{transition:none!important}}
 
