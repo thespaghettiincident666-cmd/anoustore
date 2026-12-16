@@ -1504,7 +1504,7 @@ $("send").onclick = async function(){
     }
     if(result.error)throw result.error;
     var orderId=result.data&&result.data.id?"AS-"+String(result.data.id).padStart(5,"0"):"";
-    $("checkoutItems").innerHTML='<div class="order-success"><h3>Commande confirmée !</h3><p>Merci '+escapeHTML(name)+', votre commande a bien été enregistrée.</p>'+(orderId?'<b>Numéro de commande : '+orderId+'</b>':'<p>Notre équipe vous contactera pour confirmer votre commande.')+'<p>Notre équipe vous contactera au '+escapeHTML(phone)+' pour confirmer la livraison.</p></div>';
+    $("checkoutItems").innerHTML='<div class="order-success"><h3>Commande confirmée !</h3><p>Merci '+escapeHTML(name)+', votre commande a bien été enregistrée.</p>'+(orderId?'<b>Numéro de commande : '+orderId+'</b>':'<p>Notre équipe vous contactera pour confirmer votre commande.</p>')+'<p>Notre équipe vous contactera au '+escapeHTML(phone)+' pour confirmer la livraison.</p></div>';
     $("msg").textContent="Commande enregistrée avec succès.";
     cart={};directPurchaseReturnCart=null;renderCart();closeCheckout();toggle(false);
     ["name","phone","addr","giftMessage"].forEach(function(id){var e=$(id);if(e)e.value=""});if($("giftToggle")){$("giftToggle").checked=false;$("giftFields").hidden=true;$("giftCount").textContent="0 / 85";}
