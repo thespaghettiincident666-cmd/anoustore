@@ -14,7 +14,7 @@
 <title>Anou Store — Parfums</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&display=swap" rel="stylesheet">
 
 <style>
 :root{--bg:#faf6ef;--surface:#fffdf9;--text:#1c1517;--muted:#7d716a;--accent:#8a1c3f;--accent-text:#fff;--line:#e9dfd0;--gold:#b8893a;
@@ -3217,57 +3217,80 @@ body>header .cart-btn #count{background:var(--accent)!important;color:var(--acce
 
 
 <style id="anou-signup-promo-restore">
-/* Retour à la présentation d'origine : fenêtre centrée, format classique. */
-.loyalty-promo{
-  align-items:center!important;
-  justify-content:center!important;
-  padding:18px!important;
-  background:rgba(12,8,10,.72)!important;
-  -webkit-backdrop-filter:blur(8px)!important;
-  backdrop-filter:blur(8px)!important;
-}
+/* Conserver uniquement le fondu d'apparition : aucun changement de placement ou de dimensions. */
 .loyalty-promo-card{
-  width:min(410px,100%)!important;
-  max-height:92dvh;
-  overflow:auto;
-  padding:25px 22px 21px!important;
-  border-radius:22px!important;
   opacity:0;
-  transform:translateY(18px) scale(.97)!important;
-  transition:opacity .3s ease,transform .38s cubic-bezier(.2,.75,.25,1)!important;
+  transform:translateY(18px) scale(.97);
+  transition:opacity .3s ease,transform .38s cubic-bezier(.2,.75,.25,1);
 }
 .loyalty-promo.show .loyalty-promo-card{
   opacity:1;
-  transform:translateY(0) scale(1)!important;
-}
-.loyalty-promo .promo-eyebrow{font-size:9px!important;letter-spacing:.24em!important;margin-bottom:13px!important}
-.loyalty-promo .promo-gift{width:58px!important;height:58px!important;margin-bottom:12px!important}
-.loyalty-promo-card h2{font-size:27px!important;line-height:1.12!important;margin-bottom:10px!important}
-.loyalty-promo-card>p:not(.promo-eyebrow):not(.promo-note){font-size:13px!important;line-height:1.55!important;margin-bottom:17px!important}
-.loyalty-promo .promo-steps{gap:5px!important;margin-bottom:18px!important}
-.loyalty-promo .promo-steps span{width:22px!important;height:22px!important;font-size:9px!important}
-.loyalty-promo .promo-cta{padding:12px 16px!important;font-size:12px!important;letter-spacing:.04em!important}
-.loyalty-promo .promo-note{font-size:10px!important;margin-top:11px!important}
-@media(max-width:560px){
-  .loyalty-promo{padding:18px!important}
-  .loyalty-promo-card{width:min(410px,100%)!important;padding:24px 18px 18px!important}
-  .loyalty-promo-card h2{font-size:25px!important}
+  transform:translateY(0) scale(1);
 }
 </style>
 
 
-<style id="anou-signup-promo-font-restore">
-/* Typographies de la boutique uniquement : conserver intacte l'animation en fondu. */
-#loyaltyPromo,
-#loyaltyPromo p,
-#loyaltyPromo .promo-steps,
-#loyaltyPromo .promo-cta,
-#loyaltyPromo .loyalty-promo-close{
-  font-family:"Jost","Manrope",system-ui,sans-serif!important;
+<style id="anou-global-premium-typography">
+/* Système typographique global : Inter pour l'interface, Playfair Display pour les titres. */
+html body,
+html body *,
+html body button,
+html body input,
+html body select,
+html body textarea,
+html body table,
+html body #adminPanel,
+html body #loyaltyPromo{
+  font-family:"Inter",Arial,sans-serif!important;
+  font-synthesis:none;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
 }
-#loyaltyPromo .promo-brand,
-#loyaltyPromo h2{
-  font-family:"Cormorant Garamond","Playfair Display",Georgia,serif!important;
+html body h1,
+html body h2,
+html body h3,
+html body h4,
+html body h5,
+html body h6,
+html body .logo,
+html body .hero h1,
+html body .hero p,
+html body .card h3,
+html body .card-price,
+html body #sizeTitle,
+html body #drawer h2,
+html body .checkout-head h2,
+html body .account-head h2,
+html body .thanks h2,
+html body .loyalty-promo-card h2,
+html body .promo-brand,
+html body #adminPanel .admin-top h3,
+html body #adminPanel .admin-stat b,
+html body .gift-copy b{
+  font-family:"Playfair Display",Georgia,serif!important;
+  font-kerning:normal;
+}
+html body .hero p{font-style:italic}
+html body .price,
+html body .price *,
+html body .card-price small,
+html body .card .tag,
+html body .tag,
+html body .promo-eyebrow,
+html body .promo-steps,
+html body .promo-cta,
+html body .gift-ideas button,
+html body .gift-fields textarea,
+html body .gift-note,
+html body .admin-table th,
+html body .admin-table td{
+  font-family:"Inter",Arial,sans-serif!important;
+}
+html body .card-price{font-variant-numeric:tabular-nums}
+@media(max-width:560px){
+  html body{font-size:14px}
+  html body .card h3{line-height:1.2}
+  html body .hero p{line-height:1.45}
 }
 </style>
 
