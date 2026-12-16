@@ -197,7 +197,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:42px 5vw calc
 .admin-login input{width:100%;padding:12px;margin:7px 0;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);font:inherit}
 .admin-action{border:0;border-radius:999px;padding:10px 17px;background:var(--accent);color:var(--accent-text);font-weight:700}
 .admin-table-wrap{overflow-x:auto}
-.admin-table{width:100%;border-collapse:collapse;font-size:13px;min-width:720px}
+.admin-table{width:100%;border-collapse:collapse;font-size:13px;min-width:720px}.admins-compact-table{min-width:0!important;font-size:12px!important}.admins-compact-table th,.admins-compact-table td{padding:9px 6px}
 .admin-table th,.admin-table td{padding:12px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 .admin-table th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.08em}
 .admin-table select{padding:7px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text)}
@@ -1652,7 +1652,7 @@ async function loadAdmins(){
   try{
     var data=await callAdminManager("list");
     var admins=data.admins||[];
-    $("adminsList").innerHTML=admins.length?'<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Compte</th><th>Ajouté le</th><th>Action</th></tr></thead><tbody>'+admins.map(function(a){
+    $("adminsList").innerHTML=admins.length?'<div class="admin-table-wrap"><table class="admin-table admins-compact-table"><thead><tr><th>Compte</th><th>Ajouté le</th><th>Action</th></tr></thead><tbody>'+admins.map(function(a){
       var date=a.created_at?new Date(a.created_at).toLocaleDateString("fr-FR"):"—";
       return '<tr><td data-label="Compte">'+adminSafe(a.email)+'</td><td data-label="Ajouté le">'+adminSafe(date)+'</td><td data-label="Action">'+(a.id===currentAdminUserId?'<span class="admin-muted">Ton compte</span>':'<button type="button" class="admin-action admin-revoke" data-admin-email="'+adminSafe(a.email)+'">Révoquer</button>')+'</td></tr>';
     }).join("")+'</tbody></table></div>':'Aucun administrateur trouvé.';
