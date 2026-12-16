@@ -1481,8 +1481,13 @@ $("send").onclick = async function(){
   var btn=$("send");btn.disabled=true;btn.textContent="Enregistrement…";$("msg").textContent="";
   try{
     var currentAuth=await db.auth.getUser();
-    if(currentAuth.error)throw currentAuth.error;
-    order.user_id=(currentAuth.data&&currentAuth.data.user)?currentAuth.data.user.id:null;
+    if(currentAuth.error){
+      console.warn("Anou Store : session expirée ou invalide, commande poursuivie en mode invité.",currentAuth.error);
+      try{await db.auth.signOut({scope:"local"});}catch(signOutErr){console.warn("Nettoyage de la session locale impossible.",signOutErr);}
+      order.user_id=null;
+    }else{
+      order.user_id=(currentAuth.data&&currentAuth.data.user)?currentAuth.data.user.id:null;
+    }
     var result=await db.from("orders").insert(order).select("id,created_at").single();
     if(result.error&&order.gift_message&&/gift_message/i.test(String(result.error.message||"")+String(result.error.details||""))){var order2=Object.assign({},order);order2.address=order.address+" | Message pour l’emballage : "+order.gift_message;delete order2.gift_message;result=await db.from("orders").insert(order2).select("id,created_at").single();}
     if(result.error)throw result.error;
