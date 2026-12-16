@@ -1488,11 +1488,23 @@ $("send").onclick = async function(){
     }else{
       order.user_id=(currentAuth.data&&currentAuth.data.user)?currentAuth.data.user.id:null;
     }
-    var result=await db.from("orders").insert(order).select("id,created_at").single();
-    if(result.error&&order.gift_message&&/gift_message/i.test(String(result.error.message||"")+String(result.error.details||""))){var order2=Object.assign({},order);order2.address=order.address+" | Message pour l’emballage : "+order.gift_message;delete order2.gift_message;result=await db.from("orders").insert(order2).select("id,created_at").single();}
+    // Les visiteurs peuvent INSERT une commande, mais ne disposent volontairement
+    // d'aucun droit SELECT sur les commandes. Ne demandons donc un retour de ligne
+    // que pour un client connecté (sa propre commande est autorisée par la RLS).
+    var insertOrder=function(payload){
+      var request=db.from("orders").insert(payload);
+      return payload.user_id ? request.select("id,created_at").single() : request;
+    };
+    var result=await insertOrder(order);
+    if(result.error&&order.gift_message&&/gift_message/i.test(String(result.error.message||"")+String(result.error.details||""))){
+      var order2=Object.assign({},order);
+      order2.address=order.address+" | Message pour l’emballage : "+order.gift_message;
+      delete order2.gift_message;
+      result=await insertOrder(order2);
+    }
     if(result.error)throw result.error;
-    var orderId="AS-"+String(result.data.id).padStart(5,"0");
-    $("checkoutItems").innerHTML='<div class="order-success"><h3>Commande confirmée !</h3><p>Merci '+escapeHTML(name)+', votre commande a bien été enregistrée.</p><b>Numéro de commande : '+orderId+'</b><p>Notre équipe vous contactera au '+escapeHTML(phone)+' pour confirmer la livraison.</p></div>';
+    var orderId=result.data&&result.data.id?"AS-"+String(result.data.id).padStart(5,"0"):"";
+    $("checkoutItems").innerHTML='<div class="order-success"><h3>Commande confirmée !</h3><p>Merci '+escapeHTML(name)+', votre commande a bien été enregistrée.</p>'+(orderId?'<b>Numéro de commande : '+orderId+'</b>':'<p>Notre équipe vous contactera pour confirmer votre commande.')+'<p>Notre équipe vous contactera au '+escapeHTML(phone)+' pour confirmer la livraison.</p></div>';
     $("msg").textContent="Commande enregistrée avec succès.";
     cart={};directPurchaseReturnCart=null;renderCart();closeCheckout();toggle(false);
     ["name","phone","addr","giftMessage"].forEach(function(id){var e=$(id);if(e)e.value=""});if($("giftToggle")){$("giftToggle").checked=false;$("giftFields").hidden=true;$("giftCount").textContent="0 / 85";}
