@@ -1,0 +1,22 @@
+{
+  "id": "./",
+  "name": "Anou Store",
+  "short_name": "Anou Store",
+  "description": "Découvrez votre prochain parfum signature.",
+  "lang": "fr-DZ",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#120b10",
+  "theme_color": "#120b10",
+  "categories": ["shopping", "lifestyle"],
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
