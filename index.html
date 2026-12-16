@@ -3153,4 +3153,63 @@ body>header .cart-btn #count{background:var(--accent)!important;color:var(--acce
 })();
 </script>
 
+
+<script id="anou-transparent-bottle-trim">
+/* Recadrage automatique des PNG : retire les marges transparentes sans toucher au fichier source. */
+(function(){
+  var cache=new Map(), objectUrls=[];
+  function trimImage(img){
+    if(!img || img.dataset.alphaTrimChecked || !img.src || img.src.indexOf('data:')===0 || img.src.indexOf('blob:')===0) return;
+    img.dataset.alphaTrimChecked='1';
+    var original=img.currentSrc||img.src;
+    if(!/^https?:/i.test(original)) return;
+    function run(){
+      if(!img.isConnected || img.dataset.alphaTrimmed) return;
+      var task=cache.get(original);
+      if(!task){
+        task=fetch(original,{mode:'cors',credentials:'omit'}).then(function(response){
+          if(!response.ok) throw new Error('Image inaccessible');
+          var type=(response.headers.get('content-type')||'').toLowerCase();
+          if(type.indexOf('image/png')===-1 && !/\.png(?:[?#]|$)/i.test(original)) return null;
+          return response.blob();
+        }).then(async function(blob){
+          if(!blob || (blob.type && blob.type!=='image/png')) return null;
+          var bitmap=await createImageBitmap(blob), w=bitmap.width,h=bitmap.height;
+          if(!w||!h||w*h>24000000){bitmap.close();return null;}
+          var canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true});
+          canvas.width=w;canvas.height=h;ctx.drawImage(bitmap,0,0);bitmap.close();
+          var pixels=ctx.getImageData(0,0,w,h).data,left=w,top=h,right=-1,bottom=-1;
+          for(var y=0;y<h;y++) for(var x=0;x<w;x++){
+            if(pixels[(y*w+x)*4+3]>10){if(x<left)left=x;if(x>right)right=x;if(y<top)top=y;if(y>bottom)bottom=y;}
+          }
+          if(right<left||bottom<top) return null;
+          var pad=Math.max(2,Math.round(Math.max(right-left+1,bottom-top+1)*.035));
+          left=Math.max(0,left-pad);top=Math.max(0,top-pad);right=Math.min(w-1,right+pad);bottom=Math.min(h-1,bottom+pad);
+          if(left===0&&top===0&&right===w-1&&bottom===h-1) return null;
+          var out=document.createElement('canvas');out.width=right-left+1;out.height=bottom-top+1;
+          out.getContext('2d').drawImage(canvas,left,top,out.width,out.height,0,0,out.width,out.height);
+          return new Promise(function(resolve){out.toBlob(function(result){resolve(result);},'image/png');});
+        }).catch(function(){return null;});
+        cache.set(original,task);
+      }
+      task.then(function(blob){
+        if(!blob||!img.isConnected||img.dataset.alphaTrimmed) return;
+        var url=URL.createObjectURL(blob);objectUrls.push(url);
+        img.dataset.alphaTrimmed='1';img.src=url;
+      });
+    }
+    if(img.complete&&img.naturalWidth) run();
+    else img.addEventListener('load',run,{once:true});
+  }
+  function scan(root){
+    if(root&&root.matches&&root.matches('img')) trimImage(root);
+    if(root&&root.querySelectorAll) root.querySelectorAll('img').forEach(trimImage);
+  }
+  scan(document);
+  new MutationObserver(function(records){
+    records.forEach(function(record){record.addedNodes.forEach(function(node){if(node.nodeType===1)scan(node);});});
+  }).observe(document.documentElement,{childList:true,subtree:true});
+})();
+</script>
+
 </body></html>
