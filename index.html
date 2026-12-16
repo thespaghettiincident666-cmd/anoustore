@@ -1572,7 +1572,7 @@ $("customerForgotPassword").onclick=async function(){
   try{
     var result=await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname+"?customer=recovery"});
     if(result.error)throw result.error;
-    $("accountMessage").textContent="Si cette adresse correspond à un compte client, un lien de réinitialisation vient d’être envoyé. Vérifiez aussi les courriers indésirables.";
+    $("accountMessage").textContent="Si un compte est associé à cette adresse, vous recevrez un e-mail.";
   }catch(e){$("accountMessage").textContent="Impossible d’envoyer le lien : "+(e.message||"réessayez plus tard.");}
   finally{btn.disabled=false;}
 };
