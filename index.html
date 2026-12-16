@@ -994,16 +994,6 @@ html,body,header,section,article,footer,main,nav,.product-card,.card,.modal,.pan
       <button type="button" class="active" data-admin-tab="orders">Commandes</button>
       <button type="button" data-admin-tab="customers">Clients</button>
       <button type="button" data-admin-tab="rewards">Fidélité &amp; cadeaux</button>
-      <button type="button" data-admin-tab="admins">Administrateurs</button>
-    </div>
-    <div class="admin-box admin-tab-panel" id="adminTabAdmins">
-      <div class="admin-top"><div><h3>Gestion des administrateurs</h3><p class="admin-muted">Ajoute uniquement des personnes qui possèdent déjà un compte Anou Store.</p></div><button type="button" class="admin-action" id="refreshAdmins">Actualiser</button></div>
-      <div class="product-form-grid">
-        <label>Adresse e-mail du compte existant<input id="adminNewEmail" type="email" autocomplete="off" placeholder="nom@exemple.com"></label>
-        <div style="display:flex;align-items:end"><button type="button" class="admin-action" id="addAdmin">Donner l’accès administrateur</button></div>
-      </div>
-      <p id="adminsMsg" class="admin-error" aria-live="polite"></p>
-      <div id="adminsList" class="admin-muted">Chargement des administrateurs…</div>
     </div>
     <div class="admin-box admin-tab-panel" id="adminTabCatalog">
       <div class="admin-top"><div><h3>Gestion du catalogue</h3><p class="admin-muted">Ajoute, modifie tes parfums et signale les ruptures de stock sans retirer les produits du catalogue.</p></div><button type="button" class="admin-action" id="refreshProducts">Actualiser</button></div>
@@ -1639,32 +1629,6 @@ document.querySelectorAll("[data-admin-tab]").forEach(function(btn){btn.onclick=
 };});
 function adminSafe(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function adminMoney(v){return fmt(Number(v||0));}
-async function callAdminManager(action,email){
-  var result=await db.functions.invoke("manage-admins",{body:{action:action,email:email||""}});
-  if(result.error)throw new Error(result.error.message||"Erreur de gestion des administrateurs.");
-  var payload=result.data||{};
-  if(payload.error)throw new Error(payload.error);
-  return payload;
-}
-async function loadAdmins(){
-  if(!db)return;
-  $("adminsMsg").textContent="Chargement…";
-  try{
-    var data=await callAdminManager("list");
-    var admins=data.admins||[];
-    $("adminsList").innerHTML=admins.length?'<div class="admin-table-wrap"><table class="admin-table admins-compact-table"><thead><tr><th>Compte</th><th>Ajouté le</th><th>Action</th></tr></thead><tbody>'+admins.map(function(a){
-      var date=a.created_at?new Date(a.created_at).toLocaleDateString("fr-FR"):"—";
-      return '<tr><td data-label="Compte">'+adminSafe(a.email)+'</td><td data-label="Ajouté le">'+adminSafe(date)+'</td><td data-label="Action">'+(a.id===currentAdminUserId?'<span class="admin-muted">Ton compte</span>':'<button type="button" class="admin-action admin-revoke" data-admin-email="'+adminSafe(a.email)+'">Révoquer</button>')+'</td></tr>';
-    }).join("")+'</tbody></table></div>':'Aucun administrateur trouvé.';
-    $("adminsMsg").textContent="";
-    document.querySelectorAll(".admin-revoke").forEach(function(btn){btn.onclick=async function(){
-      if(!confirm("Retirer les droits administrateur de "+btn.dataset.adminEmail+" ?"))return;
-      btn.disabled=true;$("adminsMsg").textContent="Révocation…";
-      try{var r=await callAdminManager("revoke",btn.dataset.adminEmail);$("adminsMsg").textContent=r.message||"Accès révoqué.";await loadAdmins();}
-      catch(e){$("adminsMsg").textContent=e.message;btn.disabled=false;}
-    };});
-  }catch(e){$("adminsMsg").textContent=e.message;}
-}
 var currentAdminUserId=null;
 async function loadAdminSession(){
   if(!db){$("adminLoginMsg").textContent="Configuration du service de gestion absente.";return;}
@@ -1678,7 +1642,7 @@ async function loadAdminSession(){
     $("adminLoginMsg").textContent="Ce compte est un compte client. Déconnectez-vous puis utilisez les identifiants administrateur.";
     return;
   }
-  if(isAdmin){currentAdminUserId=user.id;$("adminLoginMsg").textContent="";await Promise.all([loadOrders(),loadCustomers(),loadRewards(),loadAdminProducts(),loadAdmins()]);}else{currentAdminUserId=null;}
+  if(isAdmin){currentAdminUserId=user.id;$("adminLoginMsg").textContent="";await Promise.all([loadOrders(),loadCustomers(),loadRewards(),loadAdminProducts()]);}else{currentAdminUserId=null;}
 }
 $("adminLogin").onclick=async function(){
   if(!db)return loadAdminSession();
@@ -1697,15 +1661,6 @@ $("adminLogin").onclick=async function(){
 };
 $("adminLogout").onclick=async function(){if(db)await db.auth.signOut();loadAdminSession();};
 $("refreshOrders").onclick=loadOrders;$("refreshCustomers").onclick=loadCustomers;$("refreshRewards").onclick=loadRewards;$("refreshProducts").onclick=loadAdminProducts;
-$("refreshAdmins").onclick=loadAdmins;
-$("addAdmin").onclick=async function(){
-  var email=$("adminNewEmail").value.trim();
-  if(!email){$("adminsMsg").textContent="Saisis l’adresse e-mail d’un compte existant.";return;}
-  $("addAdmin").disabled=true;$("adminsMsg").textContent="Vérification du compte…";
-  try{var r=await callAdminManager("promote",email);$("adminsMsg").textContent=r.message||"Administrateur ajouté."; $("adminNewEmail").value="";await loadAdmins();}
-  catch(e){$("adminsMsg").textContent=e.message;}
-  finally{$("addAdmin").disabled=false;}
-};
 async function loadOrders(){
   if(!db)return;
   $("adminMsg").textContent="Chargement…";
@@ -2492,9 +2447,8 @@ html:has(#adminPanel.active) body{background:#faf6ef}
     orders:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
     customers:'<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M17 14.5c2.4.2 4 2.2 4 5.5"/>',
     rewards:'<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M5 12v8h14v-8M12 8C9.5 8 8 7 8 5.5S9.5 3 12 8zM12 8c2.5 0 4-1 4-2.5S14.5 3 12 8z"/>',
-    admins:'<path d="M12 3 20 6v5c0 5-3.4 8.3-8 10-4.6-1.7-8-5-8-10V6z"/><path d="m8.5 12 2.2 2.2 4.8-4.8"/>'
   };
-  var shorts={catalog:'Catalogue',orders:'Commandes',customers:'Clients',rewards:'Fidélité',admins:'Admins'};
+  var shorts={catalog:'Catalogue',orders:'Commandes',customers:'Clients',rewards:'Fidélité'};
   var nav=document.querySelector('#adminPanel .admin-nav');
   if(nav){
     nav.setAttribute('role','tablist');
@@ -2517,7 +2471,7 @@ html:has(#adminPanel.active) body{background:#faf6ef}
   }
 
   /* 2. Boutons « Actualiser » : icône seule sur mobile */
-  ['refreshProducts','refreshOrders','refreshCustomers','refreshRewards','refreshAdmins'].forEach(function(id){
+  ['refreshProducts','refreshOrders','refreshCustomers','refreshRewards'].forEach(function(id){
     var b=$(id); if(!b)return;
     b.classList.add('admin-refresh'); b.setAttribute('aria-label','Actualiser'); b.setAttribute('title','Actualiser');
     b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg><span>Actualiser</span>';
