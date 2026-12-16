@@ -14,7 +14,7 @@
 <title>Anou Store — Parfums</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&display=swap" rel="stylesheet">
 
 <style>
 :root{--bg:#faf6ef;--surface:#fffdf9;--text:#1c1517;--muted:#7d716a;--accent:#8a1c3f;--accent-text:#fff;--line:#e9dfd0;--gold:#b8893a;
@@ -3231,7 +3231,7 @@ body>header .cart-btn #count{background:var(--accent)!important;color:var(--acce
 
 
 <style id="anou-global-premium-typography">
-/* Système typographique global : Inter pour l'interface, Playfair Display pour les titres. */
+/* Typographie plus douce et discrète : Lato pour la lecture, Playfair Display pour les titres. */
 html body,
 html body *,
 html body button,
@@ -3241,10 +3241,16 @@ html body textarea,
 html body table,
 html body #adminPanel,
 html body #loyaltyPromo{
-  font-family:"Inter",Arial,sans-serif!important;
+  font-family:"Lato",Arial,sans-serif!important;
   font-synthesis:none;
   -webkit-font-smoothing:antialiased;
   text-rendering:optimizeLegibility;
+}
+html body{
+  font-size:15px;
+  line-height:1.6;
+  letter-spacing:0;
+  font-weight:400;
 }
 html body h1,
 html body h2,
@@ -3268,6 +3274,8 @@ html body #adminPanel .admin-top h3,
 html body #adminPanel .admin-stat b,
 html body .gift-copy b{
   font-family:"Playfair Display",Georgia,serif!important;
+  font-weight:500!important;
+  letter-spacing:-.015em;
   font-kerning:normal;
 }
 html body .hero p{font-style:italic}
@@ -3284,13 +3292,50 @@ html body .gift-fields textarea,
 html body .gift-note,
 html body .admin-table th,
 html body .admin-table td{
-  font-family:"Inter",Arial,sans-serif!important;
+  font-family:"Lato",Arial,sans-serif!important;
 }
 html body .card-price{font-variant-numeric:tabular-nums}
+html body .hero h1{
+  font-size:clamp(36px,7vw,66px)!important;
+  line-height:1.08!important;
+  letter-spacing:-.025em!important;
+}
+html body .hero p{
+  font-size:15px!important;
+  line-height:1.55!important;
+}
+html body section h2{
+  font-size:clamp(29px,4.2vw,39px)!important;
+  line-height:1.15!important;
+  font-weight:500!important;
+}
+html body .card h3{
+  font-size:20px!important;
+  line-height:1.22!important;
+  font-weight:500!important;
+}
+html body .card-price{font-size:17px!important;font-weight:500!important}
+html body #drawer h2,
+html body .checkout-head h2,
+html body .account-head h2,
+html body #sizeTitle{font-size:23px!important;font-weight:500!important}
+html body #adminPanel h2,
+html body #adminPanel h3,
+html body #adminPanel h4{font-weight:500!important}
+html body .badge,
+html body .tag,
+html body .card .tag{letter-spacing:.08em!important}
 @media(max-width:560px){
-  html body{font-size:14px}
-  html body .card h3{line-height:1.2}
-  html body .hero p{line-height:1.45}
+  html body{font-size:14px;line-height:1.55}
+  html body .hero h1{font-size:clamp(32px,9vw,43px)!important;line-height:1.08!important}
+  html body .hero p{font-size:14px!important}
+  html body section h2{font-size:29px!important}
+  html body .card h3{font-size:17px!important;line-height:1.22!important}
+  html body .card-price{font-size:16px!important}
+  html body #drawer h2,
+  html body .checkout-head h2,
+  html body .account-head h2,
+  html body #sizeTitle{font-size:21px!important}
 }
 </style>
 
