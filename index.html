@@ -1177,6 +1177,7 @@ function openSize(id,intent){
   $("modalProductPhoto").setAttribute("style",perfumeStageStyle(selectedProduct).replace(/^ style="|"$/g,""));
   var modalImage=safeImageUrl(selectedProduct.img);
   $("modalProductPhoto").innerHTML=modalImage?'<img src="'+escapeHTML(modalImage)+'" alt="Flacon de '+escapeHTML(productDisplayName(selectedProduct))+'">':'<div class="no-image"><span>ANOU STORE</span><b>'+escapeHTML(selectedProduct.n)+'</b></div>';
+  var modalBottle=$("modalProductPhoto").querySelector("img");if(modalBottle&&window.anouTrimBottleImage)window.anouTrimBottleImage(modalBottle);
   $("modalNotes").textContent="Tête : "+selectedProduct.t+" · Cœur : "+selectedProduct.h+" · Fond : "+selectedProduct.b;
   updateSizeModal();
   $("sizeModal").classList.add("open");
@@ -2047,7 +2048,7 @@ loadPublicProducts();
   box-shadow:inset 0 1px 0 rgba(255,255,255,.58),0 12px 30px rgba(20,17,20,.12) !important;
 }
 .modal-product-photo{height:410px;border-radius:20px !important;padding:18px !important}
-.modal-product-photo img{width:88%;height:88%;max-width:88%;max-height:88%;mix-blend-mode:multiply;filter:drop-shadow(0 15px 18px rgba(15,15,18,.25)) saturate(1.08) contrast(1.04)}
+.modal-product-photo img{width:94%;height:94%;max-width:94%;max-height:94%;object-fit:contain;object-position:center center;mix-blend-mode:multiply;filter:drop-shadow(0 15px 18px rgba(15,15,18,.25)) saturate(1.08) contrast(1.04)}
 .pic img{mix-blend-mode:multiply}
 .size-panel{border-radius:26px !important;padding:30px !important;box-shadow:0 32px 100px rgba(0,0,0,.48),0 0 0 1px rgba(201,166,107,.12) !important}
 .product-modal-layout{gap:30px !important;align-items:stretch !important}
@@ -3201,6 +3202,7 @@ body>header .cart-btn #count{background:var(--accent)!important;color:var(--acce
     if(img.complete&&img.naturalWidth) run();
     else img.addEventListener('load',run,{once:true});
   }
+  window.anouTrimBottleImage=trimImage;
   function scan(root){
     if(root&&root.matches&&root.matches('img')) trimImage(root);
     if(root&&root.querySelectorAll) root.querySelectorAll('img').forEach(trimImage);
