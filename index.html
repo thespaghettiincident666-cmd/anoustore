@@ -1634,7 +1634,7 @@ if(db)db.auth.onAuthStateChange(function(event){
 })();
 
 function setAdminView(){
-  var on=location.hash==="#admin";
+  var on=location.hash==="#admin"||new URLSearchParams(location.search).get("admin")==="recovery";
   $("adminPanel").classList.toggle("active",on);
   document.querySelectorAll("body > header, body > .hero, body > section:not(#adminPanel), body > footer, body > #sizeModal, body > #veil, body > #drawer, body > #checkoutModal").forEach(function(el){el.style.display=on?"none":"";});
   if(on)loadAdminSession();
@@ -1668,7 +1668,7 @@ $("adminForgotPassword").onclick=async function(){
   if(!email){$("adminLoginMsg").textContent="Saisis d’abord l’adresse e-mail du collaborateur."; $("adminEmail").focus(); return;}
   var btn=$("adminForgotPassword");btn.disabled=true;$("adminLoginMsg").textContent="Envoi du lien de réinitialisation…";
   try{
-    var result=await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname+"#admin"});
+    var result=await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname+"?admin=recovery"});
     if(result.error)throw result.error;
     $("adminLoginMsg").textContent="Si cette adresse correspond à un compte, un lien de réinitialisation vient d’être envoyé. Vérifie aussi les courriers indésirables.";
   }catch(e){$("adminLoginMsg").textContent="Impossible d’envoyer le lien : "+(e.message||"réessaie plus tard.");}
