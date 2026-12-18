@@ -1114,7 +1114,7 @@ function productMatches(x){
 }
 
 function $(i){return document.getElementById(i)}
-function fmt(n){return n?n.toLocaleString("fr-FR")+" "+CUR:"Prix sur demande"}
+function fmt(n){if(n===null||n===undefined||n===""||!isFinite(Number(n)))return "Prix sur demande";return Number(n).toLocaleString("fr-FR")+" "+CUR}
 function escapeHTML(value){return String(value==null?"":value).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function safeImageUrl(value){var raw=String(value||"").trim();if(!raw)return "";try{var u=new URL(raw,location.href);return u.protocol==="https:"?u.href:"";}catch(e){return "";}}
 async function optimizeProductImage(file){
@@ -1376,6 +1376,23 @@ $("daira").addEventListener("change",function(){
 });
 $("commune").addEventListener("change",renderCart);
 loadAlgeriaPlaces();
+// Panier sauvegardé sur l'appareil : il survit à un rechargement de la page.
+var CART_STORAGE_KEY="anoustore-cart";
+function saveCart(){
+  if(!P.length)return;
+  try{localStorage.setItem(CART_STORAGE_KEY,JSON.stringify(directPurchaseReturnCart||cart));}catch(e){}
+}
+function restoreCart(){
+  if(Object.keys(cart).length||directPurchaseReturnCart)return;
+  var saved=null;try{saved=JSON.parse(localStorage.getItem(CART_STORAGE_KEY)||"null");}catch(e){}
+  if(!saved||typeof saved!=="object"||Array.isArray(saved))return;
+  Object.keys(saved).forEach(function(key){
+    var bits=String(key).split("_"),q=Math.floor(Number(saved[key]));
+    var sizeOk=SIZES.some(function(x){return x.ml===Number(bits[1]);});
+    if(bits.length===2&&/^\\d+$/.test(bits[0])&&productById(Number(bits[0]))&&sizeOk&&q>=1&&q<=99)
+      cart[Number(bits[0])+"_"+Number(bits[1])]=q;
+  });
+}
 function cartSubtotal(){
   return Object.keys(cart).reduce(function(sum,key){var bits=key.split("_"),product=productById(+bits[0]);return product?sum+priceFor(+bits[1],product)*Number(cart[key]||0):sum;},0);
 }
@@ -1403,6 +1420,7 @@ function renderCart(){
   }
   $("count").textContent=n;$("count").style.display=n?"grid":"none";
   if($("checkoutItems"))$("checkoutItems").innerHTML=ids.length?ids.map(function(key){var bits=key.split("_"),x=productById(+bits[0]),size=+bits[1];return '<div style="display:flex;justify-content:space-between;gap:10px;padding:3px 0"><span>'+escapeHTML(x.n)+' · '+size+' ml × '+Number(cart[key])+'</span><b>'+fmt(priceFor(size,x)*Number(cart[key]))+'</b></div>';}).join(""):'Votre panier est vide.';
+  saveCart();
 }
 var cartToastTimer;
 function showCartToast(message){
@@ -1412,8 +1430,8 @@ function showCartToast(message){
   cartToastTimer=setTimeout(function(){$("cartToast").classList.remove("show")},1500);
 }
 function toggle(o){$("drawer").classList.toggle("open",o);$("veil").classList.toggle("open",o)}
-function openCheckout(){if(!Object.keys(cart).length){$("msg").textContent="Ajoutez d’abord un parfum au panier.";return}var unavailable=Object.keys(cart).some(function(key){var id=Number(key.split("_")[0]);var p=P.filter(function(x){return x.id===id})[0];return !p||p.is_out_of_stock;});if(unavailable){$("msg").textContent="Un parfum de votre panier est en rupture de stock. Retirez-le pour continuer.";return}renderCart();$("checkoutModal").classList.add("open");document.body.style.overflow="hidden"}
-function closeCheckout(){$("checkoutModal").classList.remove("open");document.body.style.overflow="";if(directPurchaseReturnCart){cart=directPurchaseReturnCart;directPurchaseReturnCart=null;renderCart()}}
+function openCheckout(){if(!Object.keys(cart).length){$("msg").textContent="Ajoutez d’abord un parfum au panier.";return}var unavailable=Object.keys(cart).some(function(key){var id=Number(key.split("_")[0]);var p=P.filter(function(x){return x.id===id})[0];return !p||p.is_out_of_stock;});if(unavailable){$("msg").textContent="Un parfum de votre panier est en rupture de stock. Retirez-le pour continuer.";return}$("checkoutModal").querySelector(".checkout-panel").classList.remove("order-done");$("msg").textContent="";renderCart();$("checkoutModal").classList.add("open");document.body.style.overflow="hidden"}
+function closeCheckout(){var panel=$("checkoutModal").querySelector(".checkout-panel");$("checkoutModal").classList.remove("open");panel.classList.remove("order-done");document.body.style.overflow="";if(directPurchaseReturnCart){cart=directPurchaseReturnCart;directPurchaseReturnCart=null;renderCart()}}
 $("filters").onclick = function(e){var c=e.target.getAttribute("data-c");if(c){cur=c;renderFilters();renderGrid()}};
 $("productSearch").addEventListener("input",function(){searchCur=this.value;renderGrid()});
 $("houseFilter").addEventListener("change",function(){houseCur=this.value;renderGrid()});
@@ -1540,11 +1558,13 @@ $("send").onclick = async function(){
     }
     if(result.error)throw result.error;
     var orderId=result.data&&result.data.id?"AS-"+String(result.data.id).padStart(5,"0"):"";
-    $("checkoutItems").innerHTML='<div class="order-success"><h3>Commande confirmée !</h3><p>Merci '+escapeHTML(name)+', votre commande a bien été enregistrée.</p>'+(orderId?'<b>Numéro de commande : '+orderId+'</b>':'<p>Notre équipe vous contactera pour confirmer votre commande.</p>')+'<p>Notre équipe vous contactera au '+escapeHTML(phone)+' pour confirmer la livraison.</p></div>';
-    $("msg").textContent="Commande enregistrée avec succès.";
-    cart={};directPurchaseReturnCart=null;renderCart();closeCheckout();toggle(false);
+    // La confirmation reste affichée jusqu’à ce que le client la ferme.
+    var previousCart=directPurchaseReturnCart;directPurchaseReturnCart=null;cart=previousCart||{};
     ["name","phone","addr","giftMessage"].forEach(function(id){var e=$(id);if(e)e.value=""});if($("giftToggle")){$("giftToggle").checked=false;$("giftFields").hidden=true;$("giftCount").textContent="0 / 85";}
-    $("deliveryMethod").value="";$("wilaya").value="";fillPlaceSelect($("daira"),[],"Choisissez d’abord une wilaya");fillPlaceSelect($("commune"),[],"Choisissez d’abord une daïra");renderCart();
+    $("deliveryMethod").value="";$("wilaya").value="";fillPlaceSelect($("daira"),[],"Choisissez d’abord une wilaya");fillPlaceSelect($("commune"),[],"Choisissez d’abord une daïra");updateDeliveryAddressField();renderCart();toggle(false);
+    $("checkoutItems").innerHTML='<div class="order-success"><h3>Commande confirmée !</h3><p>Merci '+escapeHTML(name)+', votre commande a bien été enregistrée.</p>'+(orderId?'<p><b>Numéro de commande : '+orderId+'</b></p>':'')+'<p>Notre équipe vous contactera au '+escapeHTML(phone)+' pour confirmer la livraison.</p><button type="button" class="continue-shopping order-done-close">Continuer mes achats</button></div>';
+    $("checkoutModal").querySelector(".checkout-panel").classList.add("order-done");
+    var doneClose=$("checkoutItems").querySelector(".order-done-close");if(doneClose)doneClose.onclick=closeCheckout;
   }catch(err){console.error(err);$("msg").textContent="Impossible d’enregistrer la commande. Réessayez dans quelques instants ou contactez Anou Store.";}
   finally{btn.disabled=false;btn.textContent="Confirmer ma commande";}
 };
@@ -1816,6 +1836,7 @@ async function loadPublicProducts(){
     if(r.error)throw r.error;
     var rows=(r.data||[]).filter(function(row){return Number.isFinite(Number(row.legacy_id));});
     P=rows.map(mapProductRow);P.sort(function(a,b){return a.id-b.id;});
+    restoreCart();
     renderFilters();renderGrid();renderCart();
     if(!P.length){$("resultsCount").textContent="Collection momentanément vide";$("grid").innerHTML='<div class="empty" style="grid-column:1/-1">Aucun parfum disponible pour le moment.</div>';}
   }catch(error){
@@ -3433,6 +3454,15 @@ html body .card .tag{letter-spacing:.08em!important}
   html body .account-head h2,
   html body #sizeTitle{font-size:21px!important}
 }
+</style>
+<style id="anou-order-confirmation">
+.checkout-panel.order-done>.total,
+.checkout-panel.order-done>.form,
+.checkout-panel.order-done>#send,
+.checkout-panel.order-done>#msg{display:none!important}
+.checkout-panel.order-done #checkoutItems{border-bottom:0;color:var(--text);font-size:14px}
+.checkout-panel.order-done .order-success p{margin:8px 0}
+.checkout-panel.order-done .order-done-close{margin:14px 0 0;min-height:46px}
 </style>
 
 </body></html>
