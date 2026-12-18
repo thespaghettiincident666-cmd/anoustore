@@ -997,7 +997,7 @@ html,body,header,section,article,footer,main,nav,.product-card,.card,.modal,.pan
       <button type="button" data-admin-tab="rewards">Fidélité &amp; cadeaux</button>
     </div>
     <div class="admin-box admin-tab-panel" id="adminTabCatalog">
-      <div class="admin-top"><div><h3>Gestion du catalogue</h3><p class="admin-muted">Ajoute, modifie tes parfums et signale les ruptures de stock sans retirer les produits du catalogue.</p></div><button type="button" class="admin-action" id="refreshProducts">Actualiser</button></div>
+      <div class="admin-top"><div><h3>Gestion du catalogue</h3><p class="admin-muted">Ajoute, modifie tes parfums et signale les ruptures de stock sans retirer les produits du catalogue.</p></div><div class="product-form-actions"><button type="button" class="admin-action" id="convertImagesWebp">Optimiser les anciennes photos</button><button type="button" class="admin-action" id="refreshProducts">Actualiser</button></div></div><p id="webpMigrationStatus" class="admin-muted" aria-live="polite">Conversion sécurisée par séries de 10. Les originaux sont conservés.</p>
       <p id="productsMsg" class="admin-error" aria-live="polite"></p>
       <form id="productForm" class="product-admin-form">
         <input type="hidden" id="productLegacyId">
@@ -1820,6 +1820,65 @@ function editProductForm(id){
   $("saveProduct").textContent="Enregistrer les modifications";$("cancelProductEdit").style.display="inline-block";
   $("productForm").scrollIntoView({behavior:"smooth",block:"start"});
 }
+async function migrateProductImagesToWebpBatch(){
+  var button=$("convertImagesWebp"),status=$("webpMigrationStatus");
+  if(!db||!button||!status)return;
+  button.disabled=true;button.textContent="Optimisation…";
+  try{
+    var query=await db.from("products").select("id,legacy_id,name,image_url").not("image_url","is",null).order("legacy_id",{ascending:true});
+    if(query.error)throw query.error;
+    var rows=(query.data||[]).filter(function(row){return row.image_url&&!/\\.webp(?:[?#]|$)/i.test(row.image_url);});
+    if(!rows.length){
+      status.textContent="Toutes les photos référencées sont déjà optimisées en WebP.";
+      button.textContent="Photos optimisées";button.disabled=true;return;
+    }
+    var batch=rows.slice(0,10),done=0,failed=[];
+    status.textContent="Préparation de "+batch.length+" photo(s)… "+rows.length+" restante(s).";
+    for(var i=0;i<batch.length;i++){
+      var row=batch[i];
+      try{
+        var sourceUrl=new URL(row.image_url);
+        if(sourceUrl.hostname!=="tsipbzqgumnhtxkrrtfh.supabase.co"||sourceUrl.pathname.indexOf("/storage/v1/object/public/product-images/")===-1){
+          failed.push(row.legacy_id+": image externe ou chemin non reconnu");continue;
+        }
+        var response=await fetch(row.image_url);
+        if(!response.ok)throw new Error("Téléchargement source impossible ("+response.status+")");
+        var sourceBlob=await response.blob();
+        if(!/^image\\/(png|jpeg|webp)$/i.test(sourceBlob.type||""))throw new Error("Format source non pris en charge");
+        var sourceFile=new File([sourceBlob],"product-"+row.legacy_id,{type:sourceBlob.type});
+        var optimized=await optimizeProductImage(sourceFile);
+        if(optimized.type!=="image/webp")throw new Error("La conversion WebP a échoué");
+        var path="perfums/webp/"+row.legacy_id+"-"+Date.now()+".webp";
+        var uploaded=await db.storage.from("product-images").upload(path,optimized,{upsert:false,contentType:"image/webp",cacheControl:"31536000"});
+        if(uploaded.error)throw uploaded.error;
+        var newUrl=db.storage.from("product-images").getPublicUrl(path).data.publicUrl;
+        var verify=await fetch(newUrl);
+        if(!verify.ok)throw new Error("Vérification du nouveau fichier impossible");
+        var verifiedBlob=await verify.blob();
+        if(verifiedBlob.type!=="image/webp")throw new Error("Le nouveau fichier n'est pas servi en WebP");
+        var bitmap=await createImageBitmap(verifiedBlob);bitmap.close();
+        var updated=await db.from("products").update({image_url:newUrl,updated_at:new Date().toISOString()}).eq("id",row.id);
+        if(updated.error)throw updated.error;
+        done++;
+        status.textContent="Série en cours : "+done+"/"+batch.length+" convertie(s). "+(rows.length-done)+" photo(s) encore à traiter.";
+      }catch(error){
+        failed.push((row.legacy_id||"?")+": "+(error.message||String(error)));
+      }
+    }
+    var remaining=rows.length-done;
+    status.textContent=done+" photo(s) convertie(s) dans cette série. "+remaining+" restante(s)."+(failed.length?" Échecs : "+failed.join(" ; "):"");
+    if(remaining<=0){
+      button.textContent="Photos optimisées";button.disabled=true;
+      status.textContent="Terminé : les photos référencées ont été converties. Les originaux sont conservés dans Storage.";
+    }else{
+      button.disabled=false;button.textContent="Continuer (série de 10)";
+    }
+    await loadAdminProducts();
+  }catch(error){
+    status.textContent="Migration interrompue : "+(error.message||String(error))+". Tu peux réessayer sans perdre les séries déjà terminées.";
+    button.disabled=false;button.textContent="Réessayer l'optimisation";
+  }
+}
 async function loadAdminProducts(){
   if(!db)return;$("productsMsg").textContent="Chargement du catalogue…";
   var r=await db.from("products").select("*").order("sort_order",{ascending:true});
@@ -1841,6 +1900,7 @@ async function loadAdminProducts(){
   };});
 }
 
+$("convertImagesWebp").onclick=migrateProductImagesToWebpBatch;
 $("cancelProductEdit").onclick=resetProductForm;
 $("productForm").addEventListener("submit",async function(e){
   e.preventDefault();if(!db){$("productsMsg").textContent="Service de gestion momentanément indisponible.";return;}
