@@ -997,7 +997,7 @@ html,body,header,section,article,footer,main,nav,.product-card,.card,.modal,.pan
       <button type="button" data-admin-tab="rewards">Fidélité &amp; cadeaux</button>
     </div>
     <div class="admin-box admin-tab-panel" id="adminTabCatalog">
-      <div class="admin-top"><div><h3>Gestion du catalogue</h3><p class="admin-muted">Ajoute, modifie tes parfums et signale les ruptures de stock sans retirer les produits du catalogue.</p></div><div class="product-form-actions"><button type="button" class="admin-action" id="convertImagesWebp">Optimiser les anciennes photos</button><button type="button" class="admin-action" id="refreshProducts">Actualiser</button></div></div><p id="webpMigrationStatus" class="admin-muted" aria-live="polite">Conversion sécurisée par séries de 10. Les originaux sont conservés.</p>
+      <div class="admin-top"><div><h3>Gestion du catalogue</h3><p class="admin-muted">Ajoute, modifie tes parfums et signale les ruptures de stock sans retirer les produits du catalogue.</p></div><div class="product-form-actions"><button type="button" class="admin-action" id="convertImagesWebp" style="display:none">Optimiser les anciennes photos</button><button type="button" class="admin-action" id="refreshProducts">Actualiser</button></div></div><p id="webpMigrationStatus" class="admin-muted" aria-live="polite" style="display:none"></p>
       <p id="productsMsg" class="admin-error" aria-live="polite"></p>
       <form id="productForm" class="product-admin-form">
         <input type="hidden" id="productLegacyId">
@@ -1926,11 +1926,22 @@ async function migrateProductImagesToWebpBatch(){
     button.disabled=false;button.textContent="Réessayer l'optimisation";
   }
 }
+function updateLegacyPhotoOptimizer(rows){
+  var button=$("convertImagesWebp"),status=$("webpMigrationStatus");
+  if(!button||!status)return;
+  var count=(rows||[]).filter(function(row){
+    if(!row.image_url)return false;
+    try{var url=new URL(row.image_url);var ownStorage=url.hostname==="tsipbzqgumnhtxkrrtfh.supabase.co"&&url.pathname.indexOf("/storage/v1/object/public/product-images/")===0;return ownStorage&&!url.pathname.toLowerCase().split(/[?#]/)[0].endsWith(".webp");}catch(error){return false;}
+  }).length;
+  if(count>0){button.style.display="";button.disabled=false;button.textContent="Optimiser les anciennes photos ("+count+")";if(!status.dataset.open)status.style.display="none";}
+  else{button.style.display="none";status.style.display="none";status.dataset.open="";status.textContent="";}
+}
 async function loadAdminProducts(){
   if(!db)return;$("productsMsg").textContent="Chargement du catalogue…";
   var r=await db.from("products").select("*").order("sort_order",{ascending:true});
   if(r.error){$("productsMsg").textContent="Catalogue indisponible : "+r.error.message;return;}
   var rows=r.data||[];
+  updateLegacyPhotoOptimizer(rows);
   $("productsMsg").textContent=rows.length+" parfum(s) dans la base de données.";
   $("productsRows").innerHTML=rows.map(function(row){
     var p=mapProductRow(row),pr=p.prices||{};
@@ -1947,7 +1958,7 @@ async function loadAdminProducts(){
   };});
 }
 
-$("convertImagesWebp").onclick=migrateProductImagesToWebpBatch;
+$("convertImagesWebp").onclick=function(){var status=$("webpMigrationStatus");status.dataset.open="true";status.style.display="block";if(!status.textContent)status.textContent="Conversion sécurisée par séries de 10. Les originaux sont conservés.";migrateProductImagesToWebpBatch();};
 $("cancelProductEdit").onclick=resetProductForm;
 $("productForm").addEventListener("submit",async function(e){
   e.preventDefault();if(!db){$("productsMsg").textContent="Service de gestion momentanément indisponible.";return;}
