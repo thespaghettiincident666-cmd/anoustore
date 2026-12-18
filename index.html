@@ -1117,6 +1117,22 @@ function $(i){return document.getElementById(i)}
 function fmt(n){return n?n.toLocaleString("fr-FR")+" "+CUR:"Prix sur demande"}
 function escapeHTML(value){return String(value==null?"":value).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function safeImageUrl(value){var raw=String(value||"").trim();if(!raw)return "";try{var u=new URL(raw,location.href);return u.protocol==="https:"?u.href:"";}catch(e){return "";}}
+async function optimizeProductImage(file){
+  if(!file || !/^image\\/(png|jpeg|webp)$/i.test(file.type||"")) return file;
+  var bitmap=await createImageBitmap(file);
+  try{
+    var max=1000,scale=Math.min(1,max/Math.max(bitmap.width,bitmap.height));
+    var width=Math.max(1,Math.round(bitmap.width*scale));
+    var height=Math.max(1,Math.round(bitmap.height*scale));
+    var canvas=document.createElement("canvas");canvas.width=width;canvas.height=height;
+    var ctx=canvas.getContext("2d",{alpha:true});
+    ctx.drawImage(bitmap,0,0,width,height);
+    var blob=await new Promise(function(resolve,reject){
+      canvas.toBlob(function(result){if(result)resolve(result);else reject(new Error("Conversion WebP impossible"));},"image/webp",0.82);
+    });
+    return new File([blob],(file.name||"parfum").replace(/\\.[^.]+$/,"")+".webp",{type:"image/webp",lastModified:Date.now()});
+  }finally{bitmap.close();}
+}
 function productById(id){return P.find(function(product){return Number(product.id)===Number(id);})||null;}
 function bottle(x){
   var id="c"+x.id, torso = x.s==="h"
@@ -1151,7 +1167,7 @@ function renderGrid(){
   $("resultsCount").textContent=results.length+" parfum"+(results.length>1?"s":"")+" trouvé"+(results.length>1?"s":"");
   $("grid").innerHTML=results.length?results.map(function(x){
     var displayName=escapeHTML(productDisplayName(x)),imageUrl=safeImageUrl(x.img);
-    var image=imageUrl?'<img src="'+escapeHTML(imageUrl)+'" alt="Flacon du parfum '+displayName+'" loading="lazy">':'<div class="no-image"><span>ANOU STORE</span><b>'+escapeHTML(x.n)+'</b></div>';
+    var image=imageUrl?'<img src="'+escapeHTML(imageUrl)+'" alt="Flacon du parfum '+displayName+'" loading="lazy" decoding="async">':'<div class="no-image"><span>ANOU STORE</span><b>'+escapeHTML(x.n)+'</b></div>';
     return '<article class="card '+(x.is_out_of_stock?'out-of-stock':'')+'" data-product="'+Number(x.id)+'" tabindex="0" role="button" aria-label="Découvrir '+displayName+'">'+
       (x.is_out_of_stock?'<div class="stock-badge">RUPTURE DE STOCK</div>':'')+'<div class="pic"'+perfumeStageStyle(x)+'>'+image+'</div>'+
       '<h3>'+displayName+'</h3><div class="tag"><span class="g">'+escapeHTML(x.g)+'</span>'+escapeHTML(x.maison)+' · '+escapeHTML(x.y)+'</div>'+
@@ -1833,9 +1849,10 @@ $("productForm").addEventListener("submit",async function(e){
   var save=$("saveProduct");save.disabled=true;save.textContent="Enregistrement…";$("productsMsg").textContent="";
   try{
     if(file){
-      var ext=(file.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";
+      var optimizedFile=await optimizeProductImage(file);
+      var ext=optimizedFile.type==="image/webp"?"webp":((optimizedFile.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg");
       var path="perfums/"+(legacyId||("nouveau-"+Date.now()))+"-"+Date.now()+"."+ext;
-      var up=await db.storage.from("product-images").upload(path,file,{upsert:true,contentType:file.type||"image/jpeg"});
+      var up=await db.storage.from("product-images").upload(path,optimizedFile,{upsert:true,contentType:optimizedFile.type||"image/jpeg",cacheControl:"31536000"});
       if(up.error)throw up.error;
       imageUrl=db.storage.from("product-images").getPublicUrl(path).data.publicUrl;
     }
@@ -3199,64 +3216,8 @@ body>header .cart-btn #count{background:var(--accent)!important;color:var(--acce
 </script>
 
 
-<script id="anou-transparent-bottle-trim">
-/* Recadrage automatique des PNG : retire les marges transparentes sans toucher au fichier source. */
-(function(){
-  var cache=new Map(), objectUrls=[];
-  function trimImage(img){
-    if(!img || img.dataset.alphaTrimChecked || !img.src || img.src.indexOf('data:')===0 || img.src.indexOf('blob:')===0) return;
-    img.dataset.alphaTrimChecked='1';
-    var original=img.currentSrc||img.src;
-    if(!/^https?:/i.test(original)) return;
-    function run(){
-      if(!img.isConnected || img.dataset.alphaTrimmed) return;
-      var task=cache.get(original);
-      if(!task){
-        task=fetch(original,{mode:'cors',credentials:'omit'}).then(function(response){
-          if(!response.ok) throw new Error('Image inaccessible');
-          var type=(response.headers.get('content-type')||'').toLowerCase();
-          if(type.indexOf('image/png')===-1 && !/\.png(?:[?#]|$)/i.test(original)) return null;
-          return response.blob();
-        }).then(async function(blob){
-          if(!blob || (blob.type && blob.type!=='image/png')) return null;
-          var bitmap=await createImageBitmap(blob), w=bitmap.width,h=bitmap.height;
-          if(!w||!h||w*h>24000000){bitmap.close();return null;}
-          var canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true});
-          canvas.width=w;canvas.height=h;ctx.drawImage(bitmap,0,0);bitmap.close();
-          var pixels=ctx.getImageData(0,0,w,h).data,left=w,top=h,right=-1,bottom=-1;
-          for(var y=0;y<h;y++) for(var x=0;x<w;x++){
-            if(pixels[(y*w+x)*4+3]>10){if(x<left)left=x;if(x>right)right=x;if(y<top)top=y;if(y>bottom)bottom=y;}
-          }
-          if(right<left||bottom<top) return null;
-          var pad=Math.max(2,Math.round(Math.max(right-left+1,bottom-top+1)*.035));
-          left=Math.max(0,left-pad);top=Math.max(0,top-pad);right=Math.min(w-1,right+pad);bottom=Math.min(h-1,bottom+pad);
-          if(left===0&&top===0&&right===w-1&&bottom===h-1) return null;
-          var out=document.createElement('canvas');out.width=right-left+1;out.height=bottom-top+1;
-          out.getContext('2d').drawImage(canvas,left,top,out.width,out.height,0,0,out.width,out.height);
-          return new Promise(function(resolve){out.toBlob(function(result){resolve(result);},'image/png');});
-        }).catch(function(){return null;});
-        cache.set(original,task);
-      }
-      task.then(function(blob){
-        if(!blob||!img.isConnected||img.dataset.alphaTrimmed) return;
-        var url=URL.createObjectURL(blob);objectUrls.push(url);
-        img.dataset.alphaTrimmed='1';img.src=url;
-      });
-    }
-    if(img.complete&&img.naturalWidth) run();
-    else img.addEventListener('load',run,{once:true});
-  }
-  window.anouTrimBottleImage=trimImage;
-  function scan(root){
-    if(root&&root.matches&&root.matches('img')) trimImage(root);
-    if(root&&root.querySelectorAll) root.querySelectorAll('img').forEach(trimImage);
-  }
-  scan(document);
-  new MutationObserver(function(records){
-    records.forEach(function(record){record.addedNodes.forEach(function(node){if(node.nodeType===1)scan(node);});});
-  }).observe(document.documentElement,{childList:true,subtree:true});
-})();
-</script>
+<!-- Suppression du retrait PNG côté navigateur : il téléchargeait et retraitait inutilement les images à chaque session. -->
+
 
 
 <style id="anou-signup-promo-restore">
