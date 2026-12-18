@@ -1,4 +1,6 @@
-const CACHE_NAME = "anou-store-shell-v3";
+const CACHE_NAME = "anou-store-shell-v4";
+const PRODUCT_IMAGE_CACHE = "anou-store-product-images-v1";
+const MAX_CACHED_PRODUCT_IMAGES = 160;
 const APP_SHELL = ["./", "./manifest.webmanifest", "./icon.svg"];
 
 self.addEventListener("install", event => {
@@ -19,6 +21,25 @@ self.addEventListener("activate", event => {
 
 self.addEventListener("fetch", event => {
   const request = event.request;
+  const url = new URL(request.url);
+
+  if (request.method === "GET" && url.hostname.endsWith(".supabase.co") && url.pathname.includes("/storage/v1/object/public/product-images/")) {
+    event.respondWith(
+      caches.open(PRODUCT_IMAGE_CACHE).then(async cache => {
+        const cached = await cache.match(request);
+        if (cached) return cached;
+        const response = await fetch(request);
+        if (response && response.ok) {
+          await cache.put(request, response.clone());
+          const keys = await cache.keys();
+          if (keys.length > MAX_CACHED_PRODUCT_IMAGES) await cache.delete(keys[0]);
+        }
+        return response;
+      })
+    );
+    return;
+  }
+
   if (request.method !== "GET" || request.mode !== "navigate") return;
 
   event.respondWith(
