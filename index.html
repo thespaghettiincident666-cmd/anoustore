@@ -1136,6 +1136,22 @@ async function optimizeProductImage(file){
     return new File([blob],(file.name||"parfum").replace(/\\.[^.]+$/,"")+".webp",{type:"image/webp",lastModified:Date.now()});
   }finally{bitmap.close();}
 }
+async function uploadProductImageToRender(file,legacyId){
+  var bytes=new Uint8Array(await file.arrayBuffer()),binary="",chunk=0x8000;
+  for(var i=0;i<bytes.length;i+=chunk)binary+=String.fromCharCode.apply(null,bytes.subarray(i,Math.min(i+chunk,bytes.length)));
+  var result=await db.functions.invoke("upload-product-image",{body:{imageBase64:btoa(binary),contentType:file.type,legacyId:legacyId||null}});
+  if(result.error)throw new Error(result.error.message||"Envoi GitHub impossible.");
+  var imageUrl=result.data&&result.data.image_url;
+  if(!imageUrl)throw new Error("GitHub n'a pas retourné l'adresse de la photo.");
+  // GitHub déclenche le déploiement Render. On attend que le fichier soit réellement servi avant de l'enregistrer dans le catalogue.
+  var available=false;
+  for(var attempt=0;attempt<60;attempt++){
+    try{var check=await fetch(imageUrl,{method:"HEAD",cache:"no-store"});if(check.ok){available=true;break;}}catch(e){}
+    await new Promise(function(resolve){setTimeout(resolve,1000);});
+  }
+  if(!available)throw new Error("La photo a été envoyée à GitHub, mais Render ne la sert pas encore. Réessaie dans une minute.");
+  return imageUrl;
+}
 function productById(id){return P.find(function(product){return Number(product.id)===Number(id);})||null;}
 function bottle(x){
   var id="c"+x.id, torso = x.s==="h"
@@ -1921,9 +1937,16 @@ $("productForm").addEventListener("submit",async function(e){
       var optimizedFile=await optimizeProductImage(file);
       var ext=optimizedFile.type==="image/webp"?"webp":((optimizedFile.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg");
       var path="perfums/"+(legacyId||("nouveau-"+Date.now()))+"-"+Date.now()+"."+ext;
-      var up=await db.storage.from("product-images").upload(path,optimizedFile,{upsert:true,contentType:optimizedFile.type||"image/jpeg",cacheControl:"31536000"});
-      if(up.error)throw up.error;
-      imageUrl=db.storage.from("product-images").getPublicUrl(path).data.publicUrl;
+      try{
+        imageUrl=await uploadProductImageToRender(optimizedFile,legacyId);
+        window.__anouImageHostMode="render";
+      }catch(renderUploadError){
+        console.warn("Anou Store : envoi direct vers Render indisponible, stockage Supabase utilisé en secours.",renderUploadError);
+        var up=await db.storage.from("product-images").upload(path,optimizedFile,{upsert:true,contentType:optimizedFile.type||"image/jpeg",cacheControl:"31536000"});
+        if(up.error)throw up.error;
+        imageUrl=db.storage.from("product-images").getPublicUrl(path).data.publicUrl;
+        window.__anouImageHostMode="supabase";
+      }
     }
     var prices={"30":Number($("productPrice30").value),"50":Number($("productPrice50").value),"80":Number($("productPrice80").value),"100":Number($("productPrice100").value)};
     var payload={name:name,brand:$("productBrand").value.trim(),gender:$("productGender").value,year:$("productYear").value.trim(),fragrance_family:$("productFamily").value.trim(),top_notes:$("productTop").value.trim(),heart_notes:$("productHeart").value.trim(),base_notes:$("productBase").value.trim(),image_url:imageUrl,color:$("productColor").value,accent_color:$("productAccent").value,prices:prices,updated_at:new Date().toISOString()};
@@ -1934,7 +1957,7 @@ $("productForm").addEventListener("submit",async function(e){
       payload.legacy_id=(last.data&&last.data.length?Number(last.data[0].legacy_id)||0:0)+1;payload.is_active=true;payload.sort_order=payload.legacy_id;
       var ins=await db.from("products").insert(payload);if(ins.error)throw ins.error;
     }
-    $("productsMsg").textContent=legacyId?"Parfum modifié avec succès.":"Nouveau parfum ajouté avec succès.";
+    $("productsMsg").textContent=(legacyId?"Parfum modifié avec succès.":"Nouveau parfum ajouté avec succès.")+(window.__anouImageHostMode==="render"?" Photo hébergée sur Render.":(window.__anouImageHostMode==="supabase"?" Photo enregistrée sur Supabase (liaison GitHub à configurer).":""));window.__anouImageHostMode=null;
     resetProductForm();await loadAdminProducts();await loadPublicProducts();
   }catch(err){$("productsMsg").textContent="Enregistrement impossible : "+(err.message||String(err));}
   finally{save.disabled=false;if(!$("productLegacyId").value)save.textContent="Ajouter le parfum";else save.textContent="Enregistrer les modifications";}
