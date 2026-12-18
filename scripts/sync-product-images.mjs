@@ -1,6 +1,7 @@
 import { mkdir, access, writeFile } from "node:fs/promises";
 import path from "node:path";
 
+// Mirror only distinct image paths referenced by active product rows; keep Supabase originals until every Render URL is verified.
 const SUPABASE_URL = "https://tsipbzqgumnhtxkrrtfh.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_NFg8_nt9na3Nmfgov_noGw_xHM6eRPj";
 const BUCKET_PREFIX = "/storage/v1/object/public/product-images/";
