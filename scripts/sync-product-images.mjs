@@ -17,7 +17,6 @@ async function getProducts() {
     const response = await fetch(url, {
       headers: {
         apikey: SUPABASE_PUBLISHABLE_KEY,
-        Authorization: "Bearer " + SUPABASE_PUBLISHABLE_KEY,
         "Range-Unit": "items",
         Range: `${offset}-${offset + pageSize - 1}`
       }
