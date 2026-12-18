@@ -1827,7 +1827,7 @@ async function migrateProductImagesToWebpBatch(){
   try{
     var query=await db.from("products").select("id,legacy_id,name,image_url").not("image_url","is",null).order("legacy_id",{ascending:true});
     if(query.error)throw query.error;
-    var rows=(query.data||[]).filter(function(row){return row.image_url&&!/\\.webp(?:[?#]|$)/i.test(row.image_url);});
+    var rows=(query.data||[]).filter(function(row){return row.image_url&&!row.image_url.toLowerCase().split(/[?#]/)[0].endsWith(".webp");});
     if(!rows.length){
       status.textContent="Toutes les photos référencées sont déjà optimisées en WebP.";
       button.textContent="Photos optimisées";button.disabled=true;return;
@@ -1844,7 +1844,7 @@ async function migrateProductImagesToWebpBatch(){
         var response=await fetch(row.image_url);
         if(!response.ok)throw new Error("Téléchargement source impossible ("+response.status+")");
         var sourceBlob=await response.blob();
-        if(!/^image\\/(png|jpeg|webp)$/i.test(sourceBlob.type||""))throw new Error("Format source non pris en charge");
+        if(["image/png","image/jpeg","image/webp"].indexOf(sourceBlob.type)<0)throw new Error("Format source non pris en charge");
         var sourceFile=new File([sourceBlob],"product-"+row.legacy_id,{type:sourceBlob.type});
         var optimized=await optimizeProductImage(sourceFile);
         if(optimized.type!=="image/webp")throw new Error("La conversion WebP a échoué");
