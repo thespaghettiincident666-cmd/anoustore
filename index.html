@@ -1118,14 +1118,17 @@ function fmt(n){return n?n.toLocaleString("fr-FR")+" "+CUR:"Prix sur demande"}
 function escapeHTML(value){return String(value==null?"":value).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function safeImageUrl(value){var raw=String(value||"").trim();if(!raw)return "";try{var u=new URL(raw,location.href);return u.protocol==="https:"?u.href:"";}catch(e){return "";}}
 async function optimizeProductImage(file){
-  if(!file || ["image/png","image/jpeg","image/webp"].indexOf(file.type)<0) return file;
-  var bitmap=await createImageBitmap(file);
+  if(!file || ["image/png","image/jpeg","image/webp","image/avif"].indexOf(file.type)<0) return file;
+  if(typeof createImageBitmap!=="function")throw new Error("Ce navigateur ne sait pas décoder cette image.");
+  var bitmap;
+  try{bitmap=await createImageBitmap(file);}catch(error){throw new Error("Format image non décodable par ce navigateur ("+(file.type||"inconnu")+").");}
   try{
     var max=1000,scale=Math.min(1,max/Math.max(bitmap.width,bitmap.height));
     var width=Math.max(1,Math.round(bitmap.width*scale));
     var height=Math.max(1,Math.round(bitmap.height*scale));
     var canvas=document.createElement("canvas");canvas.width=width;canvas.height=height;
     var ctx=canvas.getContext("2d",{alpha:true});
+    if(!ctx)throw new Error("Canvas indisponible pour convertir cette image.");
     ctx.drawImage(bitmap,0,0,width,height);
     var blob=await new Promise(function(resolve,reject){
       canvas.toBlob(function(result){if(result)resolve(result);else reject(new Error("Conversion WebP impossible"));},"image/webp",0.82);
@@ -1827,25 +1830,31 @@ async function migrateProductImagesToWebpBatch(){
   try{
     var query=await db.from("products").select("id,legacy_id,name,image_url").not("image_url","is",null).order("legacy_id",{ascending:true});
     if(query.error)throw query.error;
-    var rows=(query.data||[]).filter(function(row){return row.image_url&&!row.image_url.toLowerCase().split(/[?#]/)[0].endsWith(".webp");});
-    if(!rows.length){
-      status.textContent="Toutes les photos référencées sont déjà optimisées en WebP.";
+    var allRows=query.data||[],internalRows=[],externalCount=0,alreadyWebp=0;
+    allRows.forEach(function(row){
+      if(!row.image_url)return;
+      var url;
+      try{url=new URL(row.image_url);}catch(error){externalCount++;return;}
+      var ownStorage=url.hostname==="tsipbzqgumnhtxkrrtfh.supabase.co"&&/^\/storage\/v1\/object\/public\/product-images\//.test(url.pathname);
+      if(!ownStorage){externalCount++;return;}
+      if(url.pathname.toLowerCase().split(/[?#]/)[0].endsWith(".webp")){alreadyWebp++;return;}
+      internalRows.push(row);
+    });
+    if(!internalRows.length){
+      status.textContent="Aucune autre image à convertir dans Storage. "+alreadyWebp+" déjà en WebP ; "+externalCount+" image(s) externe(s) laissée(s) intacte(s).";
       button.textContent="Photos optimisées";button.disabled=true;return;
     }
-    var batch=rows.slice(0,10),done=0,failed=[];
-    status.textContent="Préparation de "+batch.length+" photo(s)… "+rows.length+" restante(s).";
+    var batch=internalRows.slice(0,10),done=0,failed=[];
+    status.textContent="Préparation de "+batch.length+" photo(s) de Storage… "+internalRows.length+" à convertir.";
     for(var i=0;i<batch.length;i++){
       var row=batch[i];
       try{
-        var sourceUrl=new URL(row.image_url);
-        if(sourceUrl.hostname!=="tsipbzqgumnhtxkrrtfh.supabase.co"||sourceUrl.pathname.indexOf("/storage/v1/object/public/product-images/")===-1){
-          failed.push(row.legacy_id+": image externe ou chemin non reconnu");continue;
-        }
         var response=await fetch(row.image_url);
         if(!response.ok)throw new Error("Téléchargement source impossible ("+response.status+")");
         var sourceBlob=await response.blob();
-        if(["image/png","image/jpeg","image/webp"].indexOf(sourceBlob.type)<0)throw new Error("Format source non pris en charge");
-        var sourceFile=new File([sourceBlob],"product-"+row.legacy_id,{type:sourceBlob.type});
+        var sourceType=(sourceBlob.type||"").toLowerCase().split(";")[0];
+        if(["image/png","image/jpeg","image/webp","image/avif"].indexOf(sourceType)<0)throw new Error("Format source non pris en charge ("+(sourceType||"type inconnu")+")");
+        var sourceFile=new File([sourceBlob],"product-"+row.legacy_id,{type:sourceType});
         var optimized=await optimizeProductImage(sourceFile);
         if(optimized.type!=="image/webp")throw new Error("La conversion WebP a échoué");
         var path="perfums/webp/"+row.legacy_id+"-"+Date.now()+".webp";
@@ -1855,21 +1864,21 @@ async function migrateProductImagesToWebpBatch(){
         var verify=await fetch(newUrl);
         if(!verify.ok)throw new Error("Vérification du nouveau fichier impossible");
         var verifiedBlob=await verify.blob();
-        if(verifiedBlob.type!=="image/webp")throw new Error("Le nouveau fichier n'est pas servi en WebP");
+        if((verifiedBlob.type||"").toLowerCase().split(";")[0]!=="image/webp")throw new Error("Le nouveau fichier n'est pas servi en WebP");
         var bitmap=await createImageBitmap(verifiedBlob);bitmap.close();
         var updated=await db.from("products").update({image_url:newUrl,updated_at:new Date().toISOString()}).eq("id",row.id);
         if(updated.error)throw updated.error;
         done++;
-        status.textContent="Série en cours : "+done+"/"+batch.length+" convertie(s). "+(rows.length-done)+" photo(s) encore à traiter.";
+        status.textContent="Série en cours : "+done+"/"+batch.length+" convertie(s). "+(internalRows.length-done)+" image(s) de Storage encore à traiter.";
       }catch(error){
         failed.push((row.legacy_id||"?")+": "+(error.message||String(error)));
       }
     }
-    var remaining=rows.length-done;
-    status.textContent=done+" photo(s) convertie(s) dans cette série. "+remaining+" restante(s)."+(failed.length?" Échecs : "+failed.join(" ; "):"");
+    var remaining=internalRows.length-done;
+    status.textContent=done+" photo(s) convertie(s) dans cette série. "+remaining+" image(s) de Storage restante(s). "+externalCount+" image(s) externe(s) ignorée(s) (inchangées)."+(failed.length?" Échecs : "+failed.join(" ; "):"");
     if(remaining<=0){
       button.textContent="Photos optimisées";button.disabled=true;
-      status.textContent="Terminé : les photos référencées ont été converties. Les originaux sont conservés dans Storage.";
+      status.textContent="Terminé : les images de Storage ont été converties. "+externalCount+" image(s) externe(s) restent inchangées. Les originaux sont conservés.";
     }else{
       button.disabled=false;button.textContent="Continuer (série de 10)";
     }
