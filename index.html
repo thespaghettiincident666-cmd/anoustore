@@ -1118,7 +1118,7 @@ function fmt(n){return n?n.toLocaleString("fr-FR")+" "+CUR:"Prix sur demande"}
 function escapeHTML(value){return String(value==null?"":value).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function safeImageUrl(value){var raw=String(value||"").trim();if(!raw)return "";try{var u=new URL(raw,location.href);return u.protocol==="https:"?u.href:"";}catch(e){return "";}}
 async function optimizeProductImage(file){
-  if(!file || !/^image\\/(png|jpeg|webp)$/i.test(file.type||"")) return file;
+  if(!file || ["image/png","image/jpeg","image/webp"].indexOf(file.type)<0) return file;
   var bitmap=await createImageBitmap(file);
   try{
     var max=1000,scale=Math.min(1,max/Math.max(bitmap.width,bitmap.height));
